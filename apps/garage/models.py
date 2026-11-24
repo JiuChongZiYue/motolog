@@ -16,6 +16,7 @@ from django.conf import settings
 
 
 class Motorcycle(models.Model):
+    
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -53,6 +54,7 @@ class Motorcycle(models.Model):
         max_length=50,
         blank=True
     )
+
     license_plate = models.CharField(
         max_length=20,
         blank=True
