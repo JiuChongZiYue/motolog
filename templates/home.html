@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Home | MotoLog{% endblock %}
+
+{% block content %}
+
+    <div class="text-center">
+        <h1 class="mb-4">Welcome to MotoLog</h1>
+        <p class="lead">
+            Your personal motorcycle logbook.
+        </p>
+
+        {% if not user.is_authenticated %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg mt-3">
+                Register Now
+            </a>
+
+            <br>
+
+            <a href="{% url 'accounts:login' %}" class="btn btn-link mt-2">
+                Already have an account? Login
+        {% endif %}
+    </div>
+
+{% endblock %}

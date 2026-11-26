@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}MotoLog{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">MotoLog</a>
+
+            <div class="navbar-nav ms-auto">
+
+                {% if user.is_authenticated %}
+                    <!-- here is where the links for the authenticated user will be -->
+                    <a class="nav-link" href="{% url 'garage:index' %}">
+                        My Garage
+                    </a>
+
+                    <form method="POST" action="{% url 'accounts:logout' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-light btn-sm ms-2">
+                            Logout
+                        </button>
+                    </form>
+                {% else %}
+                    <!-- here are the links for the unauthenticated user -->
+                    <a class="nav-link" href="{% url 'accounts:login' %}">
+                        Login
+                    </a>
+                    <a class="nav-link" href="{% url 'accounts:register' %}">
+                        Register
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
