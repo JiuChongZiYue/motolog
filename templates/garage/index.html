@@ -3,6 +3,10 @@
 {% block title %}My Garage | MotoLog{% endblock %}
 
 {% block content %}
+<!-- 
+<h1>
+    Welcome back, {{ user.username }}!
+</h1> -->
 
 <div class="d-flex justify-content-between align-items-center">
     <div class="left">
@@ -18,24 +22,28 @@
 
 
 
-
-<!-- <h1 class="mb-4">My Garage</h1>
-
-    <a href="{% url 'garage:add_motorcycle' %}" class="btn btn-primary">
-        Add Motorcycle
-    </a> -->
-
 <div class="row">
     {% for motorcycle in motorcycles %}
 
     <div class="col-md-6 col-lg-4 mb-4">
         <div class="card h-100">
 
+            <!-- Image area -->
             {% if motorcycle.image %}
-            <img src="{{ motorcycle.image.url }}" class="card-img-top"
-                alt="{{ motorcycle.brand }} {{ motorcycle.model }}">
+                <img src="{{ motorcycle.image.url }}"
+                    class="card-img-top"
+                    alt="{{ motorcycle.brand }} {{ motorcycle.model }}"
+                    style="object-fit: contain;
+                            background-color: white;
+                            height: 220px;">
+            {% else %}
+                <div class="bg-light d-flex justify-content-center align-items-center"
+                    style="height: 220px;">
+                    <span class="text-muted">No image available</span>
+                </div>
             {% endif %}
 
+            <!-- Motorcycle information -->
             <div class="card-body">
                 <h5 class="card-title">
                     {{ motorcycle.year }}
@@ -48,33 +56,41 @@
                 </p>
             </div>
 
+            <!-- Action buttons -->
             <div class="card-footer">
-
                 <div class="d-flex justify-content-between align-items-center">
-                    <div class="left">
-                        <a href="{% url 'garage:update_motorcycle' motorcycle.pk %}" class="btn btn-secondary">
-                            Edit
-                        </a>
-                    </div>
 
+                    <a href="{% url 'garage:update_motorcycle' motorcycle.pk %}"
+                    class="btn btn-secondary">
+                        Edit
+                    </a>
 
-                    <div class="right">
-                        <a href="{% url 'garage:delete_motorcycle' motorcycle.pk %}" class="btn btn-danger">
-                            Delete
-                        </a>
-                    </div>
+                    <a href="{% url 'garage:delete_motorcycle' motorcycle.pk %}"
+                    class="btn btn-danger">
+                        Delete
+                    </a>
+
                 </div>
-
             </div>
 
         </div>
     </div>
 
+
     {% empty %}
+        <div class="text-center py-5">
+            <h4>Your garage is empty</h4>
+            <p class="text-muted">
+                Add your first motorcycle to get started.
+            </p>
 
-    <p>You haven't added any motorcycles yet.</p>
-
+            <a href="{% url 'garage:add_motorcycle' %}"
+            class="btn btn-primary">
+                Add Your First Motorcycle
+            </a>
+        </div>
     {% endfor %}
+
 </div>
 
 {% endblock %}

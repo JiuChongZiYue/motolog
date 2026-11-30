@@ -15,7 +15,8 @@ def index(request):
     return render(
         request,
         'garage/index.html',
-        {'motorcycles': motorcycles}
+        {'motorcycles': motorcycles, 
+         'user': request.user}
     )
 
 
@@ -42,11 +43,20 @@ def update_motorcycle(request, pk):
         pk=pk,
         owner=request.user
     )
+    old_image_name = motorcycle.image.name if motorcycle.image else None
 
     if request.method == 'POST':
         form = MotorcycleForm(request.POST, request.FILES, instance=motorcycle)
         if form.is_valid():
-            form.save()
+            updated_motorcycle = form.save()
+
+            # delete the old image file from media/motorcycles/ folder if a new image is uploaded
+            if old_image_name and old_image_name != updated_motorcycle.image.name:
+                from django.core.files.storage import default_storage
+                default_storage.delete(old_image_name)
+
+
+
             return redirect('garage:index')
     else:
         form = MotorcycleForm(instance=motorcycle)
@@ -63,6 +73,11 @@ def delete_motorcycle(request, pk):
     )
 
     if request.method == 'POST':
+
+        if motorcycle.image:
+            # delete the image file from media/motorcycles/ folder
+            motorcycle.image.delete(save=False)
+        
         motorcycle.delete()
         return redirect('garage:index')
 

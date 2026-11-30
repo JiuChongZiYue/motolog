@@ -3,6 +3,9 @@ from django.db import models
 # Create your models here.
 
 from django.conf import settings
+from pathlib import Path
+from uuid import uuid4
+from django.utils.text import slugify
 
 
 
@@ -14,6 +17,19 @@ from django.conf import settings
 # An image of the motorcycle. 
 # It will also have fields for engine number, frame number, and a license plate number.
 
+
+def motorcycle_image_path(instance, filename):
+    extension = Path(filename).suffix.lower()
+
+    brand = slugify(instance.brand) or 'motorcycle'
+    model = slugify(instance.model) or 'model'
+
+    unique_id = uuid4().hex[:8]
+
+    return (
+        f'motorcycles/'
+        f'user_{instance.owner_id}_{brand}_{model}_{unique_id}{extension}'
+    )
 
 class Motorcycle(models.Model):
     
@@ -35,7 +51,7 @@ class Motorcycle(models.Model):
     current_odometer = models.PositiveIntegerField(default=0)
 
     image = models.ImageField(
-        upload_to='motorcycles/',
+        upload_to=motorcycle_image_path,
         null=True,
         blank=True
     )
