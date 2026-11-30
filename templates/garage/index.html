@@ -1,63 +1,80 @@
-
 {% extends 'base.html' %}
 
 {% block title %}My Garage | MotoLog{% endblock %}
 
 {% block content %}
 
-    <div class="d-flex justify-content-between align-items-center">
-        <div class="left">
-            <h1 class="mb-4">My Garage</h1>
-        </div>
-
-        <div class="right">
-            <a href="{% url 'garage:add_motorcycle' %}" class="btn btn-primary">
-                Add Motorcycle
-            </a>
-        </div>
+<div class="d-flex justify-content-between align-items-center">
+    <div class="left">
+        <h1 class="mb-4">My Garage</h1>
     </div>
 
+    <div class="right">
+        <a href="{% url 'garage:add_motorcycle' %}" class="btn btn-primary">
+            Add Motorcycle
+        </a>
+    </div>
+</div>
 
 
 
-    <!-- <h1 class="mb-4">My Garage</h1>
+
+<!-- <h1 class="mb-4">My Garage</h1>
 
     <a href="{% url 'garage:add_motorcycle' %}" class="btn btn-primary">
         Add Motorcycle
     </a> -->
 
-    <div class="row">
-        {% for motorcycle in motorcycles %}
+<div class="row">
+    {% for motorcycle in motorcycles %}
 
-            <div class="col-md-6 col-lg-4 mb-4">
-                <div class="card h-100">
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
 
-                    {% if motorcycle.image %}
-                        <img src="{{ motorcycle.image.url }}"
-                             class="card-img-top"
-                             alt="{{ motorcycle.brand }} {{ motorcycle.model }}">
-                    {% endif %}
+            {% if motorcycle.image %}
+            <img src="{{ motorcycle.image.url }}" class="card-img-top"
+                alt="{{ motorcycle.brand }} {{ motorcycle.model }}">
+            {% endif %}
 
-                    <div class="card-body">
-                        <h5 class="card-title">
-                            {{ motorcycle.year }}
-                            {{ motorcycle.brand }}
-                            {{ motorcycle.model }}
-                        </h5>
+            <div class="card-body">
+                <h5 class="card-title">
+                    {{ motorcycle.year }}
+                    {{ motorcycle.brand }}
+                    {{ motorcycle.model }}
+                </h5>
 
-                        <p class="card-text">
-                            Mileage: {{ motorcycle.current_odometer }} km
-                        </p>
-                    </div>
-
-                </div>
+                <p class="card-text">
+                    Mileage: {{ motorcycle.current_odometer }} km
+                </p>
             </div>
 
-        {% empty %}
+            <div class="card-footer">
 
-            <p>You haven't added any motorcycles yet.</p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="left">
+                        <a href="{% url 'garage:update_motorcycle' motorcycle.pk %}" class="btn btn-secondary">
+                            Edit
+                        </a>
+                    </div>
 
-        {% endfor %}
+
+                    <div class="right">
+                        <a href="{% url 'garage:delete_motorcycle' motorcycle.pk %}" class="btn btn-danger">
+                            Delete
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
     </div>
+
+    {% empty %}
+
+    <p>You haven't added any motorcycles yet.</p>
+
+    {% endfor %}
+</div>
 
 {% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Motorcycle | MotoLog{% endblock %}
+
+{% block content %}
+
+    <h1 class="mb-4">Delete Motorcycle</h1>
+
+    <p>
+        Are you sure you want to delete
+        <strong>{{ motorcycle.year }} {{ motorcycle.brand }} {{ motorcycle.model }}</strong>?
+    </p>
+
+    <p class="text-danger">
+        This action cannot be undone.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit" class="btn btn-danger">
+            Delete Motorcycle
+        </button>
+
+        <a href="{% url 'garage:index' %}" class="btn btn-secondary">
+            Cancel
+        </a>
+    </form>
+
+{% endblock %}
