@@ -23,4 +23,4 @@ class MaintenanceRecord(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.motorcycle} - {self.maintenance_type}"
+        return f"{self.motorcycle} - {self.maintenance_type} on {self.maintenance_date} at {self.odometer_reading} - ${self.cost}\n{self.description}"

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}{{ motorcycle.year }} {{ motorcycle.brand }} {{ motorcycle.model }} | MotoLog{% endblock %}
+
+{% block content %}
+
+    <h1 class="mb-4">{{ motorcycle.year }} {{ motorcycle.brand }} {{ motorcycle.model }}</h1>
+
+    {% if motorcycle.image %}
+        <img src="{{ motorcycle.image.url }}" alt="{{ motorcycle.model }}" class="img-fluid mb-4">
+    {% endif %}
+
+    <p><strong>Year:</strong> {{ motorcycle.year }}</p>
+    <p><strong>Brand:</strong> {{ motorcycle.brand }}</p>
+    <p><strong>Model:</strong> {{ motorcycle.model }}</p>
+
+    <p><strong>purchase_date:</strong> {{ motorcycle.purchase_date|default:"Not provided" }}</p>
+
+    <p><strong>current_odometer:</strong> {{ motorcycle.current_odometer|default:"Not provided" }} km</p>
+    <p><strong>engine_number:</strong> {{ motorcycle.engine_number|default:"Not provided" }}</p>
+    <p><strong>frame_number:</strong> {{ motorcycle.frame_number|default:"Not provided" }}</p>
+    <p><strong>license_plate:</strong> {{ motorcycle.license_plate|default:"Not provided" }}</p>
+
+
+    <br>
+    <br>
+
+    <h4>Update Odometer</h4>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn btn-primary">
+            Update Odometer
+        </button>
+    </form>
+
+    <br>
+    <br>
+
+    <!-- back to garage -->
+    <a href="{% url 'garage:index' %}" class="btn btn-secondary">
+        Back to Garage
+    </a>
+
+    <!-- view maintenance records -->
+    <a href="{% url 'records:view_records' pk=motorcycle.pk %}" class="btn btn-secondary">
+        View Maintenance Records
+    </a>
+
+    <!-- add maintenance record -->
+    <a href="{% url 'records:add_record' pk=motorcycle.pk %}" class="btn btn-primary">
+        Add Maintenance Record
+    </a>
+
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Record | MotoLog{% endblock %}
+
+{% block content %}
+
+    <h1 class="mb-4">Add a New Record</h1>
+
+    <form method="POST" >
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button class="btn btn-primary">
+            Add Record
+        </button>
+    </form>
+
+<!-- back to detail -->
+<a href="{% url 'garage:detail' pk=motorcycle.pk %}" class="btn btn-secondary">
+    Back to Detail
+</a>
+
+{% endblock %}
+

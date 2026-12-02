@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from .models import Motorcycle
-from .forms import MotorcycleForm
+from .forms import MotorcycleForm, OdometerUpdateForm
 from django.shortcuts import redirect
 from django.shortcuts import get_object_or_404
 
@@ -85,3 +85,46 @@ def delete_motorcycle(request, pk):
     return render(request, 'garage/delete_motorcycle.html', {'motorcycle': motorcycle})
 
 
+@login_required
+def motorcycle_detail(request, pk):
+    motorcycle = get_object_or_404(
+        Motorcycle,
+        pk=pk,
+        owner=request.user
+    )
+
+    if request.method == 'POST':
+        form = OdometerUpdateForm(request.POST)
+        
+
+        if form.is_valid():
+            new_reading = form.cleaned_data['current_odometer']
+            # if new odometer reading is valid through the form validation: 
+            # if the new reading is greater than the existing one
+                
+            # then updating the current odometer reading of the motorcycle 
+
+
+            if new_reading > motorcycle.current_odometer:
+                motorcycle.current_odometer = new_reading
+                motorcycle.save()
+                return redirect(
+                    'garage:motorcycle_detail',
+                    pk=pk
+                )
+            else:
+                form.add_error(
+                    'current_odometer',
+                    'The new reading must be greater than the current reading.'
+                )
+    else:
+        form = OdometerUpdateForm()
+
+    return render(
+        request,
+        'garage/motorcycle_detail.html',
+        {
+            'motorcycle': motorcycle,
+            'form': form
+        }
+    )

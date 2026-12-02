@@ -16,3 +16,9 @@ class MotorcycleForm(forms.ModelForm):
             'frame_number',
             'license_plate'
         ]
+
+class OdometerUpdateForm(forms.Form):
+    current_odometer = forms.IntegerField(
+        min_value=0,
+        label="New odometer reading"
+    )

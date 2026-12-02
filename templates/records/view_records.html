@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Motorcycle Maintenance Records | MotoLog{% endblock %}
+
+{% block content %}
+
+    <h1 class="mb-4">Maintenance Records:</h1>
+
+    {% for record in records %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">{{ record.maintenance_type }}</h5>
+                <p class="card-text">
+                    
+                    <br>
+                    Date: {{ record.maintenance_date }}
+                    <br>
+                    Cost: ${% if record.cost %}{{ record.cost }}{% else %}N/A{% endif %}
+                    <br>
+                    Odometer: {{ record.odometer_reading }}
+                </p>
+                <p class="card-text">{{ record.description }}</p>
+            </div>
+        </div>
+    {% empty %}
+        <p>No records available.</p>
+    {% endfor %}
+
+    <!-- add maintenance record -->
+    <a href="{% url 'records:add_record' pk=motorcycle.pk %}" class="btn btn-primary">
+        Add Maintenance Record
+    </a>
+
+    <!-- back to garage -->
+    <a href="{% url 'garage:index' %}" class="btn btn-secondary">
+        Back to Garage
+    </a>
+
+    <!-- back to detail -->
+    <a href="{% url 'garage:detail' pk=motorcycle.pk %}" class="btn btn-secondary">
+        Back to Detail
+    </a>
+
+{% endblock %}
