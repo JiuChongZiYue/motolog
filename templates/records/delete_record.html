@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Maintenance Record | MotoLog{% endblock %}
+
+{% block content %}
+
+    <h1 class="mb-4">Delete Maintenance Record</h1>
+
+    <p>
+        Are you sure you want to delete
+        <strong>{{ record.maintenance_type }}</strong>?
+    </p>
+
+    <p class="text-danger">
+        This action cannot be undone.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit" class="btn btn-danger">
+            Delete Record
+        </button>
+
+        <a href="{% url 'records:view_records' pk=record.motorcycle.pk %}" class="btn btn-secondary">
+            Cancel
+        </a>
+    </form>
+
+{% endblock %}

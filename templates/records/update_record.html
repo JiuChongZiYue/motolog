@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Update Maintenance Record | MotoLog{% endblock %}
+
+{% block content %}
+
+    <h1 class="mb-4">Update Maintenance Record</h1>
+
+    <h1 class="mb-4">
+        {{ motorcycle.year }} {{ motorcycle.brand }} {{ motorcycle.model }}
+        — Maintenance Records
+    </h1>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button class="btn btn-primary" type="submit">
+            Update Record
+        </button>
+    </form>
+
+{% endblock %}

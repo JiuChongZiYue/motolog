@@ -6,20 +6,27 @@
 
     <h1 class="mb-4">Add a New Record</h1>
 
+    <h1 class="mb-4">
+        {{ motorcycle.year }} {{ motorcycle.brand }} {{ motorcycle.model }}
+        — Maintenance Records
+    </h1>
+
     <form method="POST" >
         {% csrf_token %}
 
         {{ form.as_p }}
 
-        <button class="btn btn-primary">
+        <button class="btn btn-primary" type="submit">
             Add Record
         </button>
     </form>
 
-<!-- back to detail -->
-<a href="{% url 'garage:detail' pk=motorcycle.pk %}" class="btn btn-secondary">
-    Back to Detail
-</a>
+    <br>
+    
+    <!-- back to detail -->
+    <a href="{% url 'garage:motorcycle_detail' pk=motorcycle.pk %}" class="btn btn-secondary">
+        Back to Detail
+    </a>
 
 {% endblock %}
 

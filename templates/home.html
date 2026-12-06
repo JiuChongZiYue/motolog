@@ -19,6 +19,14 @@
 
             <a href="{% url 'accounts:login' %}" class="btn btn-link mt-2">
                 Already have an account? Login
+
+        {% else %}
+            <a href="{% url 'garage:index' %}" class="btn btn-primary btn-lg mt-3">
+                Garage
+            </a>
+            <a href="{% url 'records:view_all_records' %}" class="btn btn-secondary btn-lg mt-3">
+                View All Records
+            </a>
         {% endif %}
     </div>
 

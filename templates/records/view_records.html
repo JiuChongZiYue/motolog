@@ -4,7 +4,11 @@
 
 {% block content %}
 
-    <h1 class="mb-4">Maintenance Records:</h1>
+    <h1 class="mb-4">
+        {{ motorcycle.year }} {{ motorcycle.brand }} {{ motorcycle.model }}
+        — Maintenance Records
+    </h1>
+
 
     {% for record in records %}
         <div class="card mb-3">
@@ -15,9 +19,16 @@
                     <br>
                     Date: {{ record.maintenance_date }}
                     <br>
-                    Cost: ${% if record.cost %}{{ record.cost }}{% else %}N/A{% endif %}
+                    Cost: {% if record.cost is not None %}¥{{ record.cost }}{% else %}N/A{% endif %}
                     <br>
                     Odometer: {{ record.odometer_reading }}
+                    <br>
+                    <a href="{% url 'records:update_record' pk=record.pk %}" class="btn btn-sm btn-outline-primary">
+                        Edit
+                    </a>
+                    <a href="{% url 'records:delete_record' pk=record.pk %}" class="btn btn-sm btn-outline-danger">
+                        Delete
+                    </a>
                 </p>
                 <p class="card-text">{{ record.description }}</p>
             </div>
@@ -31,14 +42,18 @@
         Add Maintenance Record
     </a>
 
+
+
     <!-- back to garage -->
     <a href="{% url 'garage:index' %}" class="btn btn-secondary">
         Back to Garage
     </a>
 
     <!-- back to detail -->
-    <a href="{% url 'garage:detail' pk=motorcycle.pk %}" class="btn btn-secondary">
+    <a href="{% url 'garage:motorcycle_detail' pk=motorcycle.pk %}" class="btn btn-secondary">
         Back to Detail
     </a>
+
+
 
 {% endblock %}

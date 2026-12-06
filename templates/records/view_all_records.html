@@ -1,23 +1,33 @@
 {% extends 'base.html' %}
 
-{% block title %}Motorcycle Maintenance Records | MotoLog{% endblock %}
+{% block title %}Motorcycle All Maintenance Records | MotoLog{% endblock %}
 
 {% block content %}
 
-    <h1 class="mb-4">Maintenance Records:</h1>
+    <h1 class="mb-4">All of Your Maintenance Records:</h1>
 
     {% for record in records %}
         <div class="card mb-3">
             <div class="card-body">
-                <h5 class="card-title">{{ record.maintenance_type }}</h5>
+                <h5 class="card-title">
+                    {{ record.motorcycle.year }} {{ record.motorcycle.brand }} {{ record.motorcycle.model }}
+                    <br>
+                    {{ record.maintenance_type }}</h5>
                 <p class="card-text">
                     
                     <br>
                     Date: {{ record.maintenance_date }}
                     <br>
-                    Cost: ${% if record.cost %}{{ record.cost }}{% else %}N/A{% endif %}
+                    Cost: {% if record.cost is not None %}¥{{ record.cost }}{% else %}N/A{% endif %}
                     <br>
                     Odometer: {{ record.odometer_reading }}
+                    <br>                    
+                    <a href="{% url 'records:update_record' pk=record.pk %}" class="btn btn-sm btn-outline-primary">
+                        Edit
+                    </a>
+                    <a href="{% url 'records:delete_record' pk=record.pk %}" class="btn btn-sm btn-outline-danger">
+                        Delete
+                    </a>
                 </p>
                 <p class="card-text">{{ record.description }}</p>
             </div>
@@ -26,14 +36,24 @@
         <p>No records available.</p>
     {% endfor %}
 
+
+    {% comment %}
     <!-- add maintenance record -->
     <a href="{% url 'records:add_record' pk=motorcycle.pk %}" class="btn btn-primary">
         Add Maintenance Record
     </a>
+    {% endcomment %}
 
     <!-- back to garage -->
     <a href="{% url 'garage:index' %}" class="btn btn-secondary">
         Back to Garage
     </a>
+
+    {% comment %}
+    <!-- back to detail -->
+    <a href="{% url 'garage:detail' pk=motorcycle.pk %}" class="btn btn-secondary">
+        Back to Detail
+    </a>
+    {% endcomment %}
 
 {% endblock %}
