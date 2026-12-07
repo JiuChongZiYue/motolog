@@ -1,32 +1,166 @@
+
 {% extends 'base.html' %}
 
-{% block title %}Add Record | MotoLog{% endblock %}
+{% block title %}Add Maintenance Record | MotoLog{% endblock %}
 
 {% block content %}
 
-    <h1 class="mb-4">Add a New Record</h1>
+    <!-- <h1 class="mb-4">Add Maintenance Record</h1> -->
 
-    <h1 class="mb-4">
-        {{ motorcycle.year }} {{ motorcycle.brand }} {{ motorcycle.model }}
-        — Maintenance Records
-    </h1>
 
-    <form method="POST" >
+
+    <div class="d-flex justify-content-between align-items-center">
+        <div class="left">
+            <h1 class="mb-4">Add Maintenance Record</h1>
+        </div>
+
+        <div class="right">
+            <a href="{% url 'records:index' %}" class="btn btn-secondary">
+                Back to My Records
+            </a>
+        </div>
+
+    </div>
+
+    <p>
+        Motorcycle:
+        <strong>
+            {{ motorcycle.year }} {{ motorcycle.brand }} {{ motorcycle.model }}
+        </strong>
+    </p>
+
+
+    <form method="POST">
         {% csrf_token %}
+
+        <!-- Confirmation state -->
+        <input
+            type="hidden"
+            name="confirm_older_reading"
+            id="confirm-older-reading"
+            value="{% if show_odometer_warning %}yes{% endif %}"
+        >
+
+        {% if show_odometer_warning %}
+            <div class="alert alert-warning" role="alert">
+                <strong>Warning: Older odometer reading</strong>
+                <p class="mb-0">
+                    The odometer reading you entered is lower than a previous
+                    reading. Please check it carefully before saving.
+                    Click "Confirm and Save" to proceed, or "Cancel" to go back and correct the reading.
+                </p>
+            </div>
+        {% endif %}
 
         {{ form.as_p }}
 
-        <button class="btn btn-primary" type="submit">
-            Add Record
+        <button type="submit" class="btn btn-primary">
+            {% if show_odometer_warning %}
+                Confirm and Save
+            {% else %}
+                Add Record
+            {% endif %}
         </button>
     </form>
 
-    <br>
-    
-    <!-- back to detail -->
-    <a href="{% url 'garage:motorcycle_detail' pk=motorcycle.pk %}" class="btn btn-secondary">
-        Back to Detail
+
+    <a href="{% url 'records:view_records' pk=motorcycle.pk %}"
+       class="btn btn-secondary mt-3">
+        Back to Maintenance History
     </a>
 
 {% endblock %}
 
+
+
+
+
+
+
+
+
+
+
+{% block extra_js %}
+
+{# Pass Django values to JavaScript as JSON data #}
+{{ highest_record_odometer|json_script:"highest-record-data" }}
+{{ motorcycle.current_odometer|json_script:"current-odometer-data" }}
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ==========================================
+    // 1. Toggle the custom maintenance type field
+    // ==========================================
+
+    const typeField = document.getElementById('id_maintenance_type');
+    const customField = document.getElementById('id_custom_maintenance_type');
+
+    if (typeField && customField) {
+        const customFieldContainer = customField.closest('p');
+
+        function toggleCustomField() {
+            const isOther = typeField.value === 'other';
+            customFieldContainer.style.display = isOther ? '' : 'none';
+        }
+
+        typeField.addEventListener('change', toggleCustomField);
+        toggleCustomField();
+    }
+
+
+    // ==========================================
+    // 2. Odometer confirmation
+    // ==========================================
+
+    const form = document.querySelector('form');
+    const odometerField = document.getElementById('id_odometer_reading');
+    const confirmationField = document.getElementById('confirm-older-reading');
+
+    if (!form || !odometerField || !confirmationField) return;
+
+    // Read Django data from the JSON script elements
+    const highestRecord = JSON.parse(
+        document.getElementById('highest-record-data').textContent
+    );
+
+    const currentOdometer = JSON.parse(
+        document.getElementById('current-odometer-data').textContent
+    );
+
+    form.addEventListener('submit', function (event) {
+
+        // The user has already confirmed this submission.
+        if (confirmationField.value === 'yes') return;
+
+        const newOdometer = Number(odometerField.value);
+
+        const lowerThanCurrent = newOdometer < currentOdometer;
+
+        const lowerThanHighest = (
+            highestRecord !== null &&
+            newOdometer < highestRecord
+        );
+
+        if (lowerThanCurrent || lowerThanHighest) {
+
+            const confirmed = window.confirm(
+                'Warning: This odometer reading is lower than a previous reading.\n\n' +
+                'Are you sure you want to save this maintenance record?'
+            );
+
+            if (!confirmed) {
+                event.preventDefault();
+                return;
+            }
+
+            // Tell Django that the user confirmed.
+            confirmationField.value = 'yes';
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

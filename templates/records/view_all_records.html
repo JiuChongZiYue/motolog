@@ -4,7 +4,27 @@
 
 {% block content %}
 
-    <h1 class="mb-4">All of Your Maintenance Records:</h1>
+    <div class="d-flex justify-content-between align-items-center">
+        <div class="left">
+            <h1 class="mb-4">All of Your Maintenance Records:</h1>
+        </div>
+
+        <div class="right">
+            <a href="{% url 'records:index' %}" class="btn btn-secondary">
+                Back to My Records
+            </a>
+        </div>
+
+    </div>
+
+
+
+
+
+
+
+
+    <!-- <h1 class="mb-4">All of Your Maintenance Records:</h1> -->
 
     {% for record in records %}
         <div class="card mb-3">
@@ -12,7 +32,12 @@
                 <h5 class="card-title">
                     {{ record.motorcycle.year }} {{ record.motorcycle.brand }} {{ record.motorcycle.model }}
                     <br>
-                    {{ record.maintenance_type }}</h5>
+                    {% if record.maintenance_type == 'other' %}
+                        {{ record.custom_maintenance_type }}
+                    {% else %}
+                        {{ record.get_maintenance_type_display }}
+                    {% endif %}
+                </h5>
                 <p class="card-text">
                     
                     <br>
@@ -39,21 +64,21 @@
 
     {% comment %}
     <!-- add maintenance record -->
-    <a href="{% url 'records:add_record' pk=motorcycle.pk %}" class="btn btn-primary">
+    <!-- <a href="{% url 'records:add_record' pk=motorcycle.pk %}" class="btn btn-primary">
         Add Maintenance Record
-    </a>
+    </a> -->
     {% endcomment %}
 
     <!-- back to garage -->
-    <a href="{% url 'garage:index' %}" class="btn btn-secondary">
+    <!-- <a href="{% url 'garage:index' %}" class="btn btn-secondary">
         Back to Garage
-    </a>
+    </a> -->
 
     {% comment %}
     <!-- back to detail -->
-    <a href="{% url 'garage:detail' pk=motorcycle.pk %}" class="btn btn-secondary">
+    <!-- <a href="{% url 'garage:detail' pk=motorcycle.pk %}" class="btn btn-secondary">
         Back to Detail
-    </a>
+    </a> -->
     {% endcomment %}
 
 {% endblock %}

@@ -31,15 +31,51 @@ def motorcycle_image_path(instance, filename):
         f'user_{instance.owner_id}_{brand}_{model}_{unique_id}{extension}'
     )
 
+
+
+
+
+
+MOTORCYCLE_BRANDS = [
+    ('cfmoto', 'CFMOTO / 春风'),
+    ('honda', 'Honda / 本田'),
+    ('yamaha', 'Yamaha / 雅马哈'),
+    ('kawasaki', 'Kawasaki / 川崎'),
+    ('suzuki', 'Suzuki / 铃木'),
+    ('bmw', 'BMW Motorrad / 宝马'),
+    ('ktm', 'KTM'),
+    ('triumph', 'Triumph / 凯旋'),
+    ('ducati', 'Ducati / 杜卡迪'),
+    ('harley_davidson', 'Harley-Davidson / 哈雷'),
+    ('aprilia', 'Aprilia / 阿普利亚'),
+    ('benelli', 'Benelli / 贝纳利'),
+    ('qjmotor', 'QJMOTOR / 钱江'),
+    ('zontes', 'Zontes / 升仕'),
+    ('voge', 'VOGE / 无极'),
+    ('kove', 'KOVE / 凯越'),
+    ('benda', 'Benda / 奔达'),
+    ('haojue', 'Haojue / 豪爵'),
+    ('other', 'Other / 其他'),
+]
+
 class Motorcycle(models.Model):
-    
+
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='motorcycles'
     )
 
-    brand = models.CharField(max_length=100)
+    brand = models.CharField(
+        max_length=30,
+        choices=MOTORCYCLE_BRANDS,
+    )
+
+    custom_brand = models.CharField(
+        max_length=100,
+        blank=True,
+    )
+
     model = models.CharField(max_length=100)
     year = models.PositiveIntegerField()
 
@@ -78,7 +114,11 @@ class Motorcycle(models.Model):
 
 
 
-    
-
+        
     def __str__(self):
-        return f"{self.year} {self.brand} {self.model}"
+        brand_name = (
+            self.custom_brand
+            if self.brand == 'other'
+            else self.get_brand_display()
+        )
+        return f"{self.year} {brand_name} {self.model}"

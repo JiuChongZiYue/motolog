@@ -14,7 +14,33 @@ class MaintenanceRecord(models.Model):
 
     odometer_reading = models.PositiveIntegerField()
 
-    maintenance_type = models.CharField(max_length=100)
+    MAINTENANCE_TYPES = [
+        ('both_oil_and_filter', 'Engine Oil and Filter Replacement / 更换发动机机油和滤芯'),
+        ('oil_change', 'Oil Change / 更换机油'),
+        ('oil_filter', 'Oil Filter Replacement / 更换机油滤芯'),
+        ('chain_service', 'Chain Cleaning & Lubrication / 链条清洁与润滑'),
+        ('chain_replacement', 'Chain Replacement / 更换链条'),
+        ('brake_pads', 'Brake Pad Replacement / 更换刹车片'),
+        ('brake_fluid', 'Brake Fluid Replacement / 更换刹车油'),
+        ('tire_replacement', 'Tire Replacement / 更换轮胎'),
+        ('air_filter', 'Air Filter Replacement / 更换空气滤芯'),
+        ('coolant', 'Coolant Replacement / 更换冷却液'),
+        ('spark_plugs', 'Spark Plug Replacement / 更换火花塞'),
+        ('inspection', 'General Inspection / 常规检查'),
+        ('cleaning', 'Car Washing / 清洗与洗车'),
+        ('other', 'Other / 其他'),
+    ]
+
+    maintenance_type = models.CharField(
+        max_length=50,
+        choices=MAINTENANCE_TYPES
+    )
+
+    custom_maintenance_type = models.CharField(
+        max_length=150,
+        blank=True
+    )
+
 
     description = models.TextField(blank=True)
 

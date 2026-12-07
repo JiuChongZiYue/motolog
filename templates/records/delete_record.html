@@ -8,7 +8,15 @@
 
     <p>
         Are you sure you want to delete
-        <strong>{{ record.maintenance_type }}</strong>?
+        <strong>
+
+            {% if record.maintenance_type == 'other' %}
+                {{ record.custom_maintenance_type }}
+            {% else %}
+                {{ record.get_maintenance_type_display }}
+            {% endif %}
+
+        </strong>?
     </p>
 
     <p class="text-danger">

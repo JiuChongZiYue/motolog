@@ -1,17 +1,35 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Update Maintenance Record | MotoLog{% endblock %}
 
 {% block content %}
 
-    <h1 class="mb-4">Update Maintenance Record</h1>
+    <div class="d-flex justify-content-between align-items-center">
+        <div class="left">
+            <h1 class="mb-4">Update Maintenance Record</h1>
+        </div>
 
-    <h1 class="mb-4">
-        {{ motorcycle.year }} {{ motorcycle.brand }} {{ motorcycle.model }}
-        — Maintenance Records
-    </h1>
+        <div class="right">
+            <a href="{% url 'records:index' %}" class="btn btn-secondary">
+                Back to My Records
+            </a>
+        </div>
 
-    <form method="POST" enctype="multipart/form-data">
+    </div>
+
+    <!-- <h1 class="mb-4">Update Maintenance Record</h1> -->
+
+    <p>
+        Motorcycle:
+        <strong>
+            {{ motorcycle.year }}
+            {{ motorcycle.brand }}
+            {{ motorcycle.model }}
+        </strong>
+    </p>
+
+    <form method="POST">
         {% csrf_token %}
 
         {{ form.as_p }}
@@ -19,6 +37,36 @@
         <button class="btn btn-primary" type="submit">
             Update Record
         </button>
+
+        <!-- <a href="{% url 'records:view_records' pk=motorcycle.pk %}"
+           class="btn btn-secondary">
+            Cancel
+        </a> -->
     </form>
 
+{% endblock %}
+
+
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const typeField = document.getElementById('id_maintenance_type');
+        const customField = document.getElementById('id_custom_maintenance_type');
+
+        if (!typeField || !customField) {
+            return;
+        }
+
+        const customFieldContainer = customField.closest('p');
+
+        function toggleCustomField() {
+            customFieldContainer.style.display =
+                typeField.value === 'other' ? '' : 'none';
+        }
+
+        typeField.addEventListener('change', toggleCustomField);
+        toggleCustomField();
+    });
+</script>
 {% endblock %}

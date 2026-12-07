@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}My Records | MotoLog{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center">
+    <div class="left">
+        <h1 class="mb-4">My Records</h1>
+    </div>
+
+    <div class="right">
+        <a href="{% url 'records:view_all_records' %}" class="btn btn-primary">
+            View All Records
+        </a>
+    </div>
+
+</div>
+
+
+
+<div class="row">
+    {% for motorcycle in motorcycles %}
+
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+
+            <!-- Image area -->
+            {% if motorcycle.image %}
+                <img src="{{ motorcycle.image.url }}"
+                    class="card-img-top"
+                    alt="{{ motorcycle.brand }} {{ motorcycle.model }}"
+                    style="object-fit: contain;
+                            background-color: white;
+                            height: 220px;">
+            {% else %}
+                <div class="bg-light d-flex justify-content-center align-items-center"
+                    style="height: 220px;">
+                    <span class="text-muted">No image available</span>
+                </div>
+            {% endif %}
+
+            
+
+            <!-- Motorcycle information -->
+            <div class="card-body">
+                <h5 class="card-title">
+                    {{ motorcycle.year }}
+
+                    {% if motorcycle.brand == 'other' %}
+                        {{ motorcycle.custom_brand }}
+                    {% else %}
+                        {{ motorcycle.get_brand_display }}
+                    {% endif %}
+
+                    {{ motorcycle.model }}
+                </h5>
+
+                <p class="card-text">
+                    Mileage: {{ motorcycle.current_odometer }} km
+                </p>
+
+                <hr>
+
+                <h6>Recent Maintenance</h6>
+
+                {% for record in motorcycle.recent_records %}
+                    <div class="mb-3">
+                        <strong>
+                            {{ record.get_maintenance_type_display }}
+                        </strong>
+
+                        <div class="text-muted small">
+                            {{ record.maintenance_date|date:"Y-m-d" }}
+                            · {{ record.odometer_reading }} km
+                        </div>
+                    </div>
+
+                {% empty %}
+                    <p class="text-muted small">
+                        No maintenance records yet.
+                    </p>
+                {% endfor %}
+
+            </div>
+
+            <!-- Action buttons -->
+
+            <div class="card-footer">
+                
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <a href="{% url 'records:view_records' motorcycle.pk %}"
+                    class="btn btn-primary">
+                        View Records
+                    </a>
+                    
+
+	                <div style="padding-left: 30px;"></div>
+
+                    <a href="{% url 'records:add_record' motorcycle.pk %}"
+                    class="btn btn-primary">
+                        Add Maintenance Record
+                    </a>
+
+                </div>
+            </div>
+
+
+
+        </div>
+    </div>
+
+
+    {% empty %}
+        <div class="text-center py-5">
+            <h4>Your garage is empty</h4>
+            <p class="text-muted">
+                Add your first motorcycle to get started.
+            </p>
+
+            <a href="{% url 'garage:add_motorcycle' %}"
+            class="btn btn-primary">
+                Add Your First Motorcycle
+            </a>
+        </div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

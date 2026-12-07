@@ -43,7 +43,12 @@
 
                         <a class="nav-link text-light"
                         href="{% url 'garage:index' %}">
-                            My Garage
+                            Garage
+                        </a>
+                        
+                        <a class="nav-link text-light"
+                        href="{% url 'records:index' %}">
+                            Records
                         </a>
 
                         <form method="POST" action="{% url 'accounts:logout' %}">
@@ -74,12 +79,21 @@
         </div>
     </nav>
 
+
+
+
     <main class="container py-4">
         {% block content %}
         {% endblock %}
     </main>
 
+    <!-- Extra JavaScript for individual pages -->
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block extra_js %}
+    {% endblock %}
+
 
 </body>
 </html>
