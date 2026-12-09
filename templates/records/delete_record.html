@@ -2,9 +2,21 @@
 
 {% block title %}Delete Maintenance Record | MotoLog{% endblock %}
 
+{% block page_info %}
+Delete Maintenance Record
+{% endblock %}
+
+{% block back_button %}
+<div class="right">
+    <a href="{% url 'records:index' %}" class="btn btn-secondary">
+        Back to My Records
+    </a>
+</div>
+{% endblock %}
+
 {% block content %}
 
-    <h1 class="mb-4">Delete Maintenance Record</h1>
+    <!-- <h1 class="mb-4">Delete Maintenance Record</h1> -->
 
     <p>
         Are you sure you want to delete

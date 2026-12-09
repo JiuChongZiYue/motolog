@@ -2,19 +2,27 @@
 
 {% block title %}My Garage | MotoLog{% endblock %}
 
+{% block page_info %}
+My Garage
+{% endblock %}
+
+{% block back_button %}
+<div class="right">
+    <a href="{% url 'garage:add_motorcycle' %}" class="btn btn-primary">
+        Add Motorcycle
+    </a>
+</div>
+{% endblock %}
+
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center">
+<!-- <div class="d-flex justify-content-between align-items-center">
     <div class="left">
         <h1 class="mb-4">My Garage</h1>
     </div>
 
-    <div class="right">
-        <a href="{% url 'garage:add_motorcycle' %}" class="btn btn-primary">
-            Add Motorcycle
-        </a>
-    </div>
-</div>
+
+</div> -->
 
 
 

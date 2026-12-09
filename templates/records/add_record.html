@@ -3,13 +3,22 @@
 
 {% block title %}Add Maintenance Record | MotoLog{% endblock %}
 
+
+{% block page_info %}
+Add Maintenance Record
+{% endblock %}
+
+{% block back_button %}
+<div class="right">
+    <a href="{% url 'records:index' %}" class="btn btn-secondary">
+        Back to My Records
+    </a>
+</div>
+{% endblock %}
+
 {% block content %}
 
-    <!-- <h1 class="mb-4">Add Maintenance Record</h1> -->
-
-
-
-    <div class="d-flex justify-content-between align-items-center">
+    <!-- <div class="d-flex justify-content-between align-items-center">
         <div class="left">
             <h1 class="mb-4">Add Maintenance Record</h1>
         </div>
@@ -20,7 +29,7 @@
             </a>
         </div>
 
-    </div>
+    </div> -->
 
     <p>
         Motorcycle:

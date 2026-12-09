@@ -2,9 +2,23 @@
 
 {% block title %}{{ motorcycle.year }} {{ motorcycle.brand }} {{ motorcycle.model }} | MotoLog{% endblock %}
 
+
+{% block page_info %}
+{{ motorcycle.year }} {{ motorcycle.brand }} {{ motorcycle.model }}
+{% endblock %}
+
+{% block back_button %}
+<div class="right">
+    <a href="{% url 'garage:index' %}" class="btn btn-secondary">
+        Back to My Garage
+    </a>
+</div>
+{% endblock %}
+
+
 {% block content %}
 
-    <div class="d-flex justify-content-between align-items-center">
+    <!-- <div class="d-flex justify-content-between align-items-center">
         <div class="left">
             <h1 class="mb-4">{{ motorcycle.year }} {{ motorcycle.brand }} {{ motorcycle.model }}</h1>
         </div>
@@ -15,9 +29,7 @@
             </a>
         </div>
 
-    </div>
-
-    <!-- <h1 class="mb-4">{{ motorcycle.year }} {{ motorcycle.brand }} {{ motorcycle.model }}</h1> -->
+    </div> -->
 
     {% if motorcycle.image %}
         <img src="{{ motorcycle.image.url }}" alt="{{ motorcycle.model }}" class="img-fluid mb-4">
@@ -53,19 +65,6 @@
     <br>
     <br>
 
-    <!-- back to garage -->
-    <!-- <a href="{% url 'garage:index' %}" class="btn btn-secondary">
-        Back to Garage
-    </a> -->
 
-    <!-- view maintenance records -->
-    <!-- <a href="{% url 'records:view_records' pk=motorcycle.pk %}" class="btn btn-secondary">
-        View Maintenance Records
-    </a> -->
-
-    <!-- add maintenance record -->
-    <!-- <a href="{% url 'records:add_record' pk=motorcycle.pk %}" class="btn btn-primary">
-        Add Maintenance Record
-    </a> -->
 
 {% endblock %}

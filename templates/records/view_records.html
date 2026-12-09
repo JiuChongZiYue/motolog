@@ -2,23 +2,27 @@
 
 {% block title %}Motorcycle Maintenance Records | MotoLog{% endblock %}
 
+
+
+
+{% block page_info %}
+{{ motorcycle.year }} {{ motorcycle.brand }} {{ motorcycle.model }} — Maintenance Records:
+
+{% endblock %}
+
+{% block back_button %}
+<div class="right">
+    <a href="{% url 'records:index' %}" class="btn btn-secondary">
+        Back to My Records
+    </a>
+</div>
+{% endblock %}
+
+
+
+
 {% block content %}
 
-
-    <div class="d-flex justify-content-between align-items-center">
-        <div class="left">
-            <h1 class="mb-4">
-                {{ motorcycle.year }} {{ motorcycle.brand }} {{ motorcycle.model }} — Maintenance Records
-            </h1>
-        </div>
-
-        <div class="right">
-            <a href="{% url 'records:index' %}" class="btn btn-secondary">
-                Back to My Records
-            </a>
-        </div>
-
-    </div>
 
     <!-- add maintenance record -->
     <a href="{% url 'records:add_record' pk=motorcycle.pk %}" class="btn btn-primary">

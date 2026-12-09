@@ -2,11 +2,23 @@
 
 {% block title %}Update Motorcycle | MotoLog{% endblock %}
 
+
+{% block page_info %}
+Update Motorcycle
+{% endblock %}
+
+{% block back_button %}
+<div class="right">
+    <a href="{% url 'garage:index' %}" class="btn btn-secondary">
+        Back to My Garage
+    </a>
+</div>
+{% endblock %}
+
 {% block content %}
 
-    <!-- <h1 class="mb-4">Update Motorcycle</h1> -->
 
-
+<!-- 
     <div class="d-flex justify-content-between align-items-center">
         <div class="left">
             <h1 class="mb-4">Update Motorcycle</h1>
@@ -18,7 +30,7 @@
             </a>
         </div>
 
-    </div>
+    </div> -->
 
     <form method="POST" enctype="multipart/form-data">
         {% csrf_token %}

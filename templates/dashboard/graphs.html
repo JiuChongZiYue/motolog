@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Statistics | MotoLog{% endblock %}
+
+{% block page_info %}
+Statistics
+{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'dashboard:index' %}" class="btn btn-secondary">
+    Back to Dashboard
+</a>
+{% endblock %}
+
+
+
+
+{% block content %}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h2>Yearly Maintenance Expenses</h2>
+        <canvas id="yearlyMaintenanceChart"></canvas>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h2>Maintenance Expenses by Motorcycle</h2>
+        <canvas id="motorcycleExpenseChart"></canvas>
+    </div>
+</div>
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+{{ yearly_chart_data|json_script:"yearly-maintenance-data" }}
+{{ motorcycle_chart_data|json_script:"motorcycle-expense-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // Read data prepared by Django
+    const yearlyData = JSON.parse(
+        document.getElementById('yearly-maintenance-data').textContent
+    );
+
+    const motorcycleData = JSON.parse(
+        document.getElementById('motorcycle-expense-data').textContent
+    );
+
+
+    // Chart 1: Yearly maintenance expenses
+    const yearlyCanvas = document.getElementById('yearlyMaintenanceChart');
+
+    new Chart(yearlyCanvas, {
+        type: 'bar',
+
+        data: {
+            labels: yearlyData.map(item => item.year),
+
+            datasets: [{
+                label: 'Maintenance Expenses',
+                data: yearlyData.map(item => Number(item.yearly_total) || 0),
+                backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Expense ($)'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Year'
+                    }
+                }
+            }
+        }
+    });
+
+
+    // Chart 2: Maintenance expenses by motorcycle
+    const motorcycleCanvas = document.getElementById('motorcycleExpenseChart');
+
+    new Chart(motorcycleCanvas, {
+        type: 'bar',
+
+        data: {
+            labels: motorcycleData.map(item => item.label),
+
+            datasets: [{
+                label: 'Total Maintenance Expenses',
+                data: motorcycleData.map(item => Number(item.total) || 0),
+                backgroundColor: 'rgba(255, 159, 64, 0.6)',
+                borderColor: 'rgba(255, 159, 64, 1)',
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Expense ($)'
+                    }
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

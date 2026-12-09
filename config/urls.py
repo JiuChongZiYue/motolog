@@ -27,6 +27,8 @@ urlpatterns = [
     path('accounts/', include('apps.accounts.urls')),
     path('garage/', include('apps.garage.urls')),
     path('records/', include('apps.records.urls')),
+    path('dashboard/', include('apps.dashboard.urls')),
+    path('fuel/', include('apps.fuel.urls')),
 ]
 
 if settings.DEBUG:

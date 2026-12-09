@@ -6,20 +6,6 @@ import sys
 # one line short cut for git: 
 # git add . && git commit -m "  " && git push
 
-# # 1. Make changes to your code
-
-# # 2. Check which files changed
-# git status
-
-# # 3. Stage changes
-# git add .
-
-# # 4. Commit changes
-# git commit -m "Describe what you changed"
-
-# # 5. Upload changes to GitHub
-# git push
-
 
 def main():
     """Run administrative tasks."""

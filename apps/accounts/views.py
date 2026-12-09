@@ -36,7 +36,9 @@ def login_view(request):
             user = form.get_user()
             login(request, user)
 
-            return redirect('garage:index')
+            return render(
+                request,
+                'home.html',)
 
     else:
         form = AuthenticationForm()

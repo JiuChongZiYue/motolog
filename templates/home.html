@@ -24,8 +24,17 @@
             <a href="{% url 'garage:index' %}" class="btn btn-primary btn-lg mt-3">
                 Garage
             </a>
-            <a href="{% url 'records:view_all_records' %}" class="btn btn-secondary btn-lg mt-3">
-                View All Records
+
+            <br>
+
+            <a href="{% url 'records:index' %}" class="btn btn-primary btn-lg mt-3">
+                Records
+            </a>
+
+            <br>
+
+            <a href="{% url 'dashboard:index' %}" class="btn btn-primary btn-lg mt-3">
+                Dashboard
             </a>
         {% endif %}
     </div>

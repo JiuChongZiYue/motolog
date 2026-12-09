@@ -16,9 +16,6 @@
 
 <body>
 
-
-
-        
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
 
@@ -49,6 +46,11 @@
                         <a class="nav-link text-light"
                         href="{% url 'records:index' %}">
                             Records
+                        </a>
+
+                        <a class="nav-link text-light"
+                        href="{% url 'dashboard:index' %}">
+                            Dashboard
                         </a>
 
                         <form method="POST" action="{% url 'accounts:logout' %}">
@@ -83,6 +85,25 @@
 
 
     <main class="container py-4">
+        
+
+
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="mb-4">
+                    {% block page_info %}
+                    {% endblock %}
+                </h1>
+            </div>
+            <div>
+                {% block back_button %}
+                {% endblock %}
+            </div>
+        </div>
+
+
+
+
         {% block content %}
         {% endblock %}
     </main>
