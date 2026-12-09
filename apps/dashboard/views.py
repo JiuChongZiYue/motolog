@@ -92,10 +92,6 @@ def index(request):
             'total': record['yearly_total']
         })
 
-    
-
-    # print (yearly_maintenance_per_motorcycle)
-
     # Money spent on maintenance for each motorcycle owned by the user
     motorcycle_expenses = Motorcycle.objects.filter(
         owner=request.user

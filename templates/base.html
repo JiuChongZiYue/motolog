@@ -53,6 +53,11 @@
                             Dashboard
                         </a>
 
+                        <a class="nav-link text-light"
+                        href="{% url 'fuel:index'%}">
+                            Fuel
+                        </a>
+
                         <form method="POST" action="{% url 'accounts:logout' %}">
                             {% csrf_token %}
                             <button type="submit"

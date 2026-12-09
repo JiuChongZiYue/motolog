@@ -20,20 +20,6 @@ Add a New Motorcycle
 {% block content %}
 
 
-
-    <!-- <div class="d-flex justify-content-between align-items-center">
-        <div class="left">
-            <h1 class="mb-4">Add a New Motorcycle</h1>
-        </div>
-
-        <div class="right">
-            <a href="{% url 'garage:index' %}" class="btn btn-secondary">
-                Back to My Garage
-            </a>
-        </div>
-
-    </div> -->
-
     <form method="POST" enctype="multipart/form-data">
         {% csrf_token %}
 
@@ -45,7 +31,7 @@ Add a New Motorcycle
     </form>
 
     <a href="{% url 'garage:index' %}" class="btn btn-secondary mt-3">
-        Back to Garage
+        Cancel
 
 {% endblock %}
 

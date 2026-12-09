@@ -7,14 +7,55 @@ Fuel
 {% endblock %}
 
 {% block back_button %}
-<!-- <a href="{% url 'dashboard:graphs' %}" class="btn btn-secondary">
-    View Statistics
-</a> -->
+<a href="{% url 'fuel:add_fuel_record' %}" class="btn btn-secondary">
+    Add Fuel Record
+</a>
 {% endblock %}
 
 
 
 {% block content %}
+<div>
+    {% if fuel_records %}
+        <h2>Fuel Record: </h2>
+        <ul>
+            {% for fuel_record in fuel_records %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            {{ fuel_record.motorcycle }}
+                        </h5>
 
+                        <p>
+                            Date: {{ fuel_record.refueling_date }}
+                        </p>
+
+                        <p>
+                            Odometer: {{ fuel_record.odometer_reading }} km
+                        </p>
+
+                        <p>
+                            Price per liter: ¥{{ fuel_record.price_per_liter }}
+                        </p>
+
+                        <p>
+                            Total cost: ¥{{ fuel_record.total_cost }}
+                        </p>
+
+                        <p>
+                            Fuel volume: {{ fuel_record.fuel_volume|floatformat:2 }} L
+                        </p>
+
+                        {% if fuel_record.fuel_station %}
+                            <p>Station: {{ fuel_record.fuel_station }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No fuel records available.</p>
+    {% endif %}
+</div>
 
 {% endblock %}

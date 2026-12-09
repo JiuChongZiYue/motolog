@@ -42,7 +42,9 @@ class FuelRecord(models.Model):
 
     def __str__(self):
         return (
-            f"{self.motorcycle} - "
-            f"{self.refueling_date} - "
-            f"{self.fuel_volume:.2f} L"
+            f"{self.motorcycle}   -"
+            f"{self.refueling_date}   -"
+            f"{self.fuel_volume:.2f} L  -"
+            # f"{self.price_per_liter}$/L  -"
+            f"TOTAL: ${self.total_cost}  "
         )
