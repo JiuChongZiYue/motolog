@@ -43,7 +43,15 @@ class Activity(models.Model):
 
     location = models.CharField(max_length=200, blank=True)
     distance = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
-    duration = models.DurationField(null=True, blank=True)
+    
+    duration = models.DecimalField(
+        max_digits=6,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text='Duration in hours. For example, 3.5 means 3 hours and 30 minutes.'
+    )
+
     cost = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
     description = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

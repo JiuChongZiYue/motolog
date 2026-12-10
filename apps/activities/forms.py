@@ -4,9 +4,9 @@ from .models import Activity
 
 
 class ActivityForm(forms.ModelForm):
-
     class Meta:
         model = Activity
+
         fields = [
             'title',
             'category',
@@ -19,6 +19,17 @@ class ActivityForm(forms.ModelForm):
             'description',
         ]
 
+        labels = {
+            'duration': 'Duration (Hours)',
+        }
+
+        widgets = {
+            'duration': forms.NumberInput(attrs={
+                'step': 'any',
+                'min': '0.01',
+                'placeholder': 'e.g. 3.5',
+            }),
+        }
     def __init__(self, *args, **kwargs):
         user = kwargs.pop('user', None)
 

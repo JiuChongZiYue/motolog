@@ -62,6 +62,13 @@ Add Activity
                                 </p>
                             {% endif %}
 
+                            {% if activity.duration %}
+                                <p class="card-text">
+                                    <strong>Duration:</strong>
+                                    {{ activity.duration }} hours
+                                </p>
+                            {% endif %}
+
                             {% if activity.description %}
                                 <p class="card-text text-muted">
                                     {{ activity.description|truncatewords:20 }}
