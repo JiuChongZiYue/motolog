@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Fuel Summary | MotoLog{% endblock %}
+
+{% block page_info %}
+Fuel Summary
+{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'dashboard:index' %}" class="btn btn-secondary">
+    Back to Dashboard
+</a>
+{% endblock %}
+
+{% block content %}
+
+<section class="mb-5">
+    <h2>Yearly Fuel Use</h2>
+
+    {% if yearly_fuel %}
+        <ul class="list-group">
+            {% for year in yearly_fuel %}
+                <li class="list-group-item">
+                    <strong>{{ year.year }}:</strong>
+                    {{ year.yearly_volume|floatformat:3 }} L,
+                    ${{ year.yearly_cost|floatformat:2 }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No fuel records available.</p>
+    {% endif %}
+</section>
+
+<section>
+    <h2>Total Fuel Use by Motorcycle</h2>
+
+    {% if fuel_by_motorcycle %}
+        <ul class="list-group">
+            {% for motorcycle in fuel_by_motorcycle %}
+                <li class="list-group-item">
+                    <strong>{{ motorcycle }}:</strong>
+                    {{ motorcycle.total_fuel_volume|floatformat:3 }} L,
+                    ${{ motorcycle.total_fuel_cost|floatformat:2 }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No fuel records available.</p>
+    {% endif %}
+</section>
+
+<section class="mt-5">
+    <h2>Yearly Fuel Use by Motorcycle</h2>
+
+    {% if yearly_fuel_by_motorcycle %}
+        {% for motorcycle_id, motorcycle in yearly_fuel_by_motorcycle.items %}
+            <div class="mb-4">
+                <h4>
+                    {{ motorcycle.brand }} {{ motorcycle.model }}
+                    ({{ motorcycle.bike_year }})
+                </h4>
+                <ul class="list-group">
+                    {% for year in motorcycle.yearly_fuel %}
+                        <li class="list-group-item">
+                            <strong>{{ year.year }}:</strong>
+                            {{ year.volume|floatformat:3 }} L,
+                            ${{ year.cost|floatformat:2 }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No fuel records available.</p>
+    {% endif %}
+</section>
+
+{% endblock %}

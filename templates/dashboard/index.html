@@ -7,7 +7,7 @@ Dashboard
 {% endblock %}
 
 {% block back_button %}
-<a href="{% url 'dashboard:graphs' %}" class="btn btn-secondary">
+<a href="{% url 'dashboard:graphs' %}" class="btn btn-primary">
     View Statistics
 </a>
 {% endblock %}
@@ -16,90 +16,95 @@ Dashboard
 
 {% block content %}
 
-<!-- Summary -->
-<h3>
-    You own {{ total_motorcycles_owned }} motorcycle{{ total_motorcycles_owned|pluralize }}.
-    <br>
-    Your total odometer reading across all motorcycles is {{ total_odometer }} km.
-    <br>
-    Your total maintenance cost is ${{ total_maintenance_cost }}.
+<!-- Odometer and Owns Bike Card -->
+ <!-- Maintenance Record card. -->
+<div class="card h-100">
+    <div class="card-body">
+
+        <h5 class="card-title">
+            Overall
+        </h5>
+
+        <p>
+            You own {{ total_motorcycles_owned }}
+            motorcycle{{ total_motorcycles_owned|pluralize }}.
+        </p>
+
+        <p>
+            Total mileage: {{ total_odometer }} km
+        </p>
+
+    </div>
+</div>
+
+<!-- Maintenance Record card. -->
+<div class="card h-100">
+    <div class="card-body">
+
+        <h5 class="card-title">
+            Maintenance
+        </h5>
+
+        <h4>
+            Your total maintenance cost is: ${{ total_maintenance_cost }}
+        </h4>
 
 
-</h3>
+        <p>
+            Average yearly maintenance cost:
+            ${{ average_yearly_maintenance_cost|floatformat:2 }}
+        </p>
+
+        <p>
+            Last year's maintenance cost:
+            ${{ last_year_maintenance_cost|floatformat:2 }}
+        </p>
+
+        <a href="{% url 'dashboard:maintenance_records' %}"
+           class="btn btn-primary">
+            View Details
+        </a>
+
+    </div>
+</div>
+
 <br>
 
+<!-- Fuel Record card. -->
+<div class="card h-100">
+    <div class="card-body">
 
-<!-- Yearly Maintenance Expenses: -->
-<div>
+        <h5 class="card-title">
+            Fuel
+        </h5>
 
-    {% if yearly_maintenance %}
-        <h2>Yearly Maintenance Expenses:</h2>
-        <ul>
-            {% for record in yearly_maintenance %}
-                <li>
-                    Year: {{ record.year }}, Total Maintenance Cost: ${{ record.yearly_total|default:"0" }}
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>No maintenance records available.</p>
-    {% endif %}
+        <h4>
+            Your total fuel cost is: ${{ total_fuel_records_cost }}
+        </h4>
+        <h4>
+            Your total fuel volume is {{ total_fuel_volume }} L
+        </h4>
 
+        <p>
+            Average monthly fuel cost:
+            ${{ average_monthly_fuel_cost|floatformat:2 }}
+        </p>
+
+        <p>
+            Last month's fuel cost:
+            ${{ last_month_fuel_cost|floatformat:2 }}
+</p>
+
+        <a href="{% url 'dashboard:fuel_records' %}"
+           class="btn btn-primary">
+            View Details
+        </a>
+
+    </div>
 </div>
-<br>
 
 
 
-
-<!-- Total Maintenance Expenses by Motorcycle -->
-<div>
-    {% if motorcycle_expenses %}
-        <h2>Maintenance Expenses on Each of Your Motorcycles:</h2>
-        <ul>
-            {% for motorcycle in motorcycle_expenses %}
-                <li>
-                    {{ motorcycle }}: ${{ motorcycle.total_cost|default:"0" }}
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>No maintenance records available.</p>
-    {% endif %}
-</div>
-<br>
-
-<!-- Yearly Maintenance Expenses per Motorcycle -->
-<div>
-    {% if expenses_by_motorcycle %}
-        <h2>Yearly Maintenance Expenses per Motorcycle:</h2>
-
-        {% for motorcycle_id, motorcycle in expenses_by_motorcycle.items %}
-            <div class="row mb-3">
-
-                <div class="col-md-6">
-                    <strong>
-                        {{ motorcycle.brand }}
-                        {{ motorcycle.model }}
-                        ({{ motorcycle.bike_year }})
-                    </strong>
-                </div>
-
-                <div class="col-md-6">
-                    {% for expense in motorcycle.yearly_expenses %}
-                        <div>
-                            {{ expense.year }}:
-                            ${{ expense.total|default_if_none:"0" }}
-                        </div>
-                    {% endfor %}
-                </div>
-
-            </div>
-        {% endfor %}
-    {% else %}
-        <p>No maintenance records available.</p>
-    {% endif %}
-
-</div>
 
 
 

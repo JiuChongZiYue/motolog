@@ -19,14 +19,14 @@ Statistics
 
 <div class="card mb-4">
     <div class="card-body">
-        <h2>Yearly Maintenance Expenses</h2>
-        <canvas id="yearlyMaintenanceChart"></canvas>
+        <h2>Yearly Expenses by Category</h2>
+        <canvas id="yearlyExpenseChart"></canvas>
     </div>
 </div>
 
 <div class="card mb-4">
     <div class="card-body">
-        <h2>Maintenance Expenses by Motorcycle</h2>
+        <h2>Expenses by Motorcycle</h2>
         <canvas id="motorcycleExpenseChart"></canvas>
     </div>
 </div>
@@ -41,6 +41,7 @@ Statistics
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
+    
 document.addEventListener('DOMContentLoaded', function () {
 
     // Read data prepared by Django
@@ -52,40 +53,65 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('motorcycle-expense-data').textContent
     );
 
+    // Shared category colors
+    const categoryColors = {
+        maintenance: 'rgba(54, 162, 235, 0.7)',
+        fuel: 'rgba(255, 159, 64, 0.7)',
+        activitiesGear: 'rgba(75, 192, 120, 0.7)',
+        modifications: 'rgba(153, 102, 255, 0.7)',
+    };
 
-    // Chart 1: Yearly maintenance expenses
-    const yearlyCanvas = document.getElementById('yearlyMaintenanceChart');
+    // -----------------------------------
+    // Chart 1: Yearly expenses by category
+    // -----------------------------------
 
-    new Chart(yearlyCanvas, {
+    new Chart(document.getElementById('yearlyExpenseChart'), {
         type: 'bar',
 
         data: {
             labels: yearlyData.map(item => item.year),
 
-            datasets: [{
-                label: 'Maintenance Expenses',
-                data: yearlyData.map(item => Number(item.yearly_total) || 0),
-                backgroundColor: 'rgba(54, 162, 235, 0.6)',
-                borderColor: 'rgba(54, 162, 235, 1)',
-                borderWidth: 1
-            }]
+            datasets: [
+                {
+                    label: 'Maintenance',
+                    data: yearlyData.map(item => Number(item.maintenance) || 0),
+                    backgroundColor: categoryColors.maintenance,
+                },
+                {
+                    label: 'Fuel',
+                    data: yearlyData.map(item => Number(item.fuel) || 0),
+                    backgroundColor: categoryColors.fuel,
+                },
+                {
+                    label: 'Activities / Gear',
+                    data: yearlyData.map(item => Number(item.activities_gear) || 0),
+                    backgroundColor: categoryColors.activitiesGear,
+                },
+                {
+                    label: 'Modifications',
+                    data: yearlyData.map(item => Number(item.modifications) || 0),
+                    backgroundColor: categoryColors.modifications,
+                },
+            ]
         },
 
         options: {
             responsive: true,
 
             scales: {
+                x: {
+                    stacked: true,
+                    title: {
+                        display: true,
+                        text: 'Year'
+                    }
+                },
                 y: {
+                    stacked: true,
                     beginAtZero: true,
                     title: {
                         display: true,
                         text: 'Expense ($)'
-                    }
-                },
-                x: {
-                    title: {
-                        display: true,
-                        text: 'Year'
                     }
                 }
             }
@@ -93,22 +119,33 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-    // Chart 2: Maintenance expenses by motorcycle
-    const motorcycleCanvas = document.getElementById('motorcycleExpenseChart');
+    // -----------------------------------
+    // Chart 2: Expenses by motorcycle
+    // -----------------------------------
 
-    new Chart(motorcycleCanvas, {
+    new Chart(document.getElementById('motorcycleExpenseChart'), {
         type: 'bar',
 
         data: {
             labels: motorcycleData.map(item => item.label),
 
-            datasets: [{
-                label: 'Total Maintenance Expenses',
-                data: motorcycleData.map(item => Number(item.total) || 0),
-                backgroundColor: 'rgba(255, 159, 64, 0.6)',
-                borderColor: 'rgba(255, 159, 64, 1)',
-                borderWidth: 1
-            }]
+            datasets: [
+                {
+                    label: 'Maintenance',
+                    data: motorcycleData.map(item => Number(item.maintenance) || 0),
+                    backgroundColor: categoryColors.maintenance,
+                },
+                {
+                    label: 'Fuel',
+                    data: motorcycleData.map(item => Number(item.fuel) || 0),
+                    backgroundColor: categoryColors.fuel,
+                },
+                {
+                    label: 'Modifications',
+                    data: motorcycleData.map(item => Number(item.modifications) || 0),
+                    backgroundColor: categoryColors.modifications,
+                },
+            ]
         },
 
         options: {
@@ -117,17 +154,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
             scales: {
                 x: {
+                    stacked: true,
                     beginAtZero: true,
                     title: {
                         display: true,
                         text: 'Expense ($)'
                     }
+                },
+                y: {
+                    stacked: true
                 }
             }
         }
     });
 
 });
+
 </script>
 
 {% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Fuel Record | MotoLog{% endblock %}
+
+{% block page_info %}
+Edit Fuel Record
+{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'fuel:index' %}" class="btn btn-secondary">
+    Back to Fuel Records
+</a>
+{% endblock %}
+
+{% block content %}
+
+<form method="POST">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit" class="btn btn-primary">
+        Save Changes
+    </button>
+</form>
+
+{% endblock %}

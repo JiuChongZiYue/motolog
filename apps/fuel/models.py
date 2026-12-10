@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils import timezone
 from apps.garage.models import Motorcycle
+from django.db.models import Q
 
 
 class FuelRecord(models.Model):
@@ -48,3 +49,29 @@ class FuelRecord(models.Model):
             # f"{self.price_per_liter}$/L  -"
             f"TOTAL: ${self.total_cost}  "
         )
+
+    @property
+    def fuel_economy(self):
+
+        if not self.pk:
+            return None
+
+        previous_record = FuelRecord.objects.filter(
+            motorcycle=self.motorcycle
+        ).filter(
+            Q(refueling_date__lt=self.refueling_date) |
+            Q(refueling_date=self.refueling_date, id__lt=self.id)
+        ).order_by(
+            '-refueling_date',
+            '-id'
+        ).first()
+
+        if previous_record is None:
+            return None
+
+        distance = self.odometer_reading - previous_record.odometer_reading
+
+        if distance <= 0:
+            return None
+
+        return self.fuel_volume * 100 / distance

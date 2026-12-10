@@ -1,0 +1,50 @@
+ {% extends 'base.html' %}
+
+{% block title %}Delete Fuel Record | MotoLog{% endblock %}
+
+{% block page_info %}
+Delete Fuel Record
+{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'fuel:index' %}" class="btn btn-secondary">
+    Cancel
+</a>
+{% endblock %}
+
+{% block content %}
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">Are you sure?</h5>
+
+        <p>
+            You are about to delete this fuel record:
+        </p>
+
+        <ul>
+            <li>Motorcycle: {{ fuel_record.motorcycle }}</li>
+            <li>Date: {{ fuel_record.refueling_date }}</li>
+            <li>Odometer: {{ fuel_record.odometer_reading }} km</li>
+            <li>Fuel cost: {{ fuel_record.total_cost }}</li>
+        </ul>
+
+        <p class="text-danger">
+            This action cannot be undone.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-danger">
+                Confirm Delete
+            </button>
+
+            <a href="{% url 'fuel:index' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
