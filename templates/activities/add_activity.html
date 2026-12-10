@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Activity | MotoLog{% endblock %}
+
+{% block page_info %}
+Add Activity
+{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'activities:index' %}" class="btn btn-secondary">
+    Back to Dashboard
+</a>
+{% endblock %}
+
+
+
+{% block content %}
+
+<h2>Add Activity</h2>
+
+<form method="POST">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Save Activity</button>
+</form>
+
+{% endblock %}

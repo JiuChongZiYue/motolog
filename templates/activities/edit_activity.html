@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Activity | MotoLog{% endblock %}
+
+{% block page_info %}
+Edit Activity
+{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'activities:index' %}" class="btn btn-outline-secondary">
+    Back to Activities
+</a>
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Save Changes
+                    </button>
+
+                    <a href="{% url 'activities:index' %}"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

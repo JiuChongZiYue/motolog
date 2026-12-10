@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Activity | MotoLog{% endblock %}
+
+{% block page_info %}
+Add Activity
+{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'activities:add_activity' %}" class="btn btn-primary">
+    Add Activity
+</a>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+    {% if activities %}
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+
+            {% for activity in activities %}
+
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+
+                        <div class="card-body">
+
+                            <h5 class="card-title">
+                                {{ activity.title }}
+                            </h5>
+
+                            <span class="badge bg-primary mb-3">
+                                {{ activity.get_category_display }}
+                            </span>
+
+                            <p class="card-text">
+                                <strong>Date:</strong>
+                                {{ activity.date }}
+                            </p>
+
+                            {% if activity.location %}
+                                <p class="card-text">
+                                    <strong>Location:</strong>
+                                    {{ activity.location }}
+                                </p>
+                            {% endif %}
+
+                            {% if activity.motorcycle %}
+                                <p class="card-text">
+                                    <strong>Motorcycle:</strong>
+                                    {{ activity.motorcycle }}
+                                </p>
+                            {% endif %}
+
+                            {% if activity.distance %}
+                                <p class="card-text">
+                                    <strong>Distance:</strong>
+                                    {{ activity.distance }} km
+                                </p>
+                            {% endif %}
+
+                            {% if activity.description %}
+                                <p class="card-text text-muted">
+                                    {{ activity.description|truncatewords:20 }}
+                                </p>
+                            {% endif %}
+
+                        </div>
+                        <div class="card-footer">
+                            <div class="d-flex gap-2 mt-3">
+
+                                <a href="{% url 'activities:edit_activity' activity.pk %}"
+                                class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </a>
+
+                                <a href="{% url 'activities:delete_activity' activity.pk %}"
+                                class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i> Delete
+                                </a>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="text-center py-5">
+            <h4>No Activities Yet</h4>
+            <p class="text-muted">
+                You haven't recorded any motorcycle activities yet.
+            </p>
+
+            <a href="{% url 'activities:add_activity' %}"
+               class="btn btn-primary">
+                Add Your First Activity
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
