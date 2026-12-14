@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'apps.accounts',
     'apps.fuel',
     'apps.activities',
+    'apps.modifications',
 ]
 
 MIDDLEWARE = [

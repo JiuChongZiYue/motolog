@@ -21,21 +21,31 @@
                 Already have an account? Login
 
         {% else %}
-            <a href="{% url 'garage:index' %}" class="btn btn-primary btn-lg mt-3">
-                Garage
+            <a href="{% url 'garage:add_motorcycle' %}" class="btn btn-primary btn-lg mt-3">
+                Add a Bike
+            </a>
+            
+            <br> 
+
+            <a href="{% url 'fuel:add_fuel_record' %}" class="btn btn-primary btn-lg mt-3">
+                Add Fuel Record
             </a>
 
             <br>
 
-            <a href="{% url 'records:index' %}" class="btn btn-primary btn-lg mt-3">
-                Records
+            {% comment %}
+            <a href="{% url 'records:add_record'  %}" class="btn btn-primary btn-lg mt-3">
+                Add Maintenance Record
             </a>
 
             <br>
 
-            <a href="{% url 'dashboard:index' %}" class="btn btn-primary btn-lg mt-3">
-                Dashboard
+            <a href="{% url 'modifications:add_modification' %}" class="btn btn-primary btn-lg mt-3">
+                Add Modification Record
             </a>
+            {% endcomment %}
+
+
         {% endif %}
     </div>
 

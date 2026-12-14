@@ -30,6 +30,11 @@ class MotorcycleForm(forms.ModelForm):
             'frame_number': 'Frame Number / 车架号',
             'license_plate': 'License Plate / 车牌号',
         }
+        widgets = {
+                    'purchase_date': forms.DateInput(attrs={
+                        'type': 'date',
+                    }),
+        }
 
 class OdometerUpdateForm(forms.Form):
     current_odometer = forms.IntegerField(

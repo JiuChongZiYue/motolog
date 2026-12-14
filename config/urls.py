@@ -30,6 +30,7 @@ urlpatterns = [
     path('dashboard/', include('apps.dashboard.urls')),
     path('fuel/', include('apps.fuel.urls')),
     path('activities/', include('apps.activities.urls')),
+    path('modifications/', include('apps.modifications.urls')),
 ]
 
 if settings.DEBUG:

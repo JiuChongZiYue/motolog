@@ -42,10 +42,25 @@
                         href="{% url 'garage:index' %}">
                             Garage
                         </a>
+
+                        <a class="nav-link text-light"
+                        href="{% url 'fuel:index'%}">
+                            Fuel
+                        </a>
                         
                         <a class="nav-link text-light"
                         href="{% url 'records:index' %}">
-                            Records
+                            Maintenance
+                        </a>
+
+                        <a class="nav-link text-light"
+                        href="{% url 'activities:index'%}">
+                            Activities
+                        </a>
+
+                        <a class="nav-link text-light"
+                        href="{% url 'modifications:index' %}">
+                            Modifications
                         </a>
 
                         <a class="nav-link text-light"
@@ -53,15 +68,8 @@
                             Dashboard
                         </a>
 
-                        <a class="nav-link text-light"
-                        href="{% url 'fuel:index'%}">
-                            Fuel
-                        </a>
 
-                        <a class="nav-link text-light"
-                        href="{% url 'activities:index'%}">
-                            Activities
-                        </a>
+
 
                         <form method="POST" action="{% url 'accounts:logout' %}">
                             {% csrf_token %}

@@ -29,7 +29,13 @@ class ActivityForm(forms.ModelForm):
                 'min': '0.01',
                 'placeholder': 'e.g. 3.5',
             }),
+
+
+            'date': forms.DateInput(attrs={
+                'type': 'date',
+            }),           
         }
+
     def __init__(self, *args, **kwargs):
         user = kwargs.pop('user', None)
 
