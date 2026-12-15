@@ -104,6 +104,66 @@ Dashboard
     </div>
 </div>
 
+<br>
+
+<!-- activities records card -->
+<div class="card h-100">
+    <div class="card-body">
+        <h5 class="card-title">Activities</h5>
+        <!-- <p class="card-text">Review total, monthly, and last month's activity costs.</p> -->
+        <h4>Total activity cost: ${{ total_activity_cost|floatformat:2 }}</h4>
+        <p>
+            Average monthly activity cost:
+            ${{ average_monthly_activity_cost|floatformat:2 }}
+        </p>
+        <p>
+            Last month's activity cost:
+            ${{ last_month_activity_cost|floatformat:2 }}
+        </p>
+
+
+
+
+
+
+
+
+
+        <a href="{% url 'dashboard:activity_records' %}" class="btn btn-primary">
+            View Activity Costs
+        </a>
+    </div>
+</div>
+
+<br>
+
+<!-- modification records card -->
+<div class="card h-100">
+    <div class="card-body">
+        <h5 class="card-title">Modifications</h5>
+        <!-- <p class="card-text">Review total, yearly, and last year's modification costs.</p> -->
+        <h4>Total modification cost: ${{ total_modification_cost|floatformat:2 }}</h4>
+        <p>
+            Average yearly modification cost:
+            ${{ average_yearly_modification_cost|floatformat:2 }}
+        </p>
+        <p>
+            Last year's modification cost:
+            ${{ last_year_modification_cost|floatformat:2 }}
+        </p>
+
+
+
+
+
+
+
+        <a href="{% url 'dashboard:modification_records' %}" class="btn btn-primary">
+            View Modification Costs
+        </a>
+    </div>
+</div>
+
 
 
 

@@ -26,10 +26,11 @@ class MaintenanceRecordForm(forms.ModelForm):
             'cost': 'Cost / 费用',
         }
 
-        widget = {
+        widgets = {
             'maintenance_date': forms.DateInput(attrs={
                 'type': 'date',
-            }),           
+            }),      
+      
         }
 
     def clean(self):

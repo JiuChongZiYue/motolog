@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Activity Costs | MotoLog{% endblock %}
+
+{% block page_info %}
+Activity Costs
+{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'dashboard:index' %}" class="btn btn-secondary">
+    Back to Dashboard
+</a>
+{% endblock %}
+
+{% block content %}
+<section class="mb-5">
+    <h2>Total Activity Cost</h2>
+    <p class="fs-4">${{ total_activity_cost|floatformat:2 }}</p>
+</section>
+
+<section class="mb-5">
+    <h2>Activity Cost Last Month</h2>
+    <p class="fs-4">
+        {{ last_month|date:"F Y" }}: ${{ last_month_activity_cost|floatformat:2 }}
+    </p>
+</section>
+
+<section>
+    <h2>Monthly Activity Costs</h2>
+    {% if monthly_activity_costs %}
+        <ul class="list-group">
+            {% for month in monthly_activity_costs %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ month.month|date:"F Y" }}</span>
+                    <strong>${{ month.total_cost|default_if_none:"0"|floatformat:2 }}</strong>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No activities with costs recorded yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

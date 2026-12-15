@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Modification Expenses | MotoLog{% endblock %}
+
+{% block page_info %}
+Modification Expenses
+{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'dashboard:index' %}" class="btn btn-secondary">
+    Back to Dashboard
+</a>
+{% endblock %}
+
+{% block content %}
+
+<section class="mb-5">
+    <h2>Total Modification Cost</h2>
+    <p class="fs-4">${{ total_modification_cost|floatformat:2 }}</p>
+</section>
+
+<section class="mb-5">
+    <h2>Yearly Modification Expense:</h2>
+    {% if yearly_modification_costs %}
+        <ul class="list-group">
+            {% for record in yearly_modification_costs %}
+                <li class="list-group-item">
+                    Year: {{ record.year }},
+                    Total Modification Cost: ${{ record.yearly_total|default_if_none:"0"|floatformat:2 }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No modification records available.</p>
+    {% endif %}
+</section>
+
+<section class="mb-5">
+    <h2>Modification Cost Last Year</h2>
+    <p class="fs-4">
+        {{ last_year }}: ${{ last_year_modification_cost|floatformat:2 }}
+    </p>
+</section>
+
+<section class="mb-5">
+    <h2>Modification Expenses on Each of Your Motorcycles:</h2>
+    {% if motorcycle_modification_expenses %}
+        <ul class="list-group">
+            {% for motorcycle in motorcycle_modification_expenses %}
+                <li class="list-group-item">
+                    {{ motorcycle.motorcycle__year }}
+                    {{ motorcycle.brand }}
+                    {{ motorcycle.motorcycle__model }}:
+                    ${{ motorcycle.total_cost|default_if_none:"0"|floatformat:2 }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No modification records available.</p>
+    {% endif %}
+</section>
+
+<section>
+    <h2>Yearly Modification Expenses per Motorcycle:</h2>
+    {% if expenses_by_motorcycle %}
+        {% for motorcycle_id, motorcycle in expenses_by_motorcycle.items %}
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>
+                        {{ motorcycle.bike_year }}
+                        {{ motorcycle.brand }}
+                        {{ motorcycle.model }}
+                    </strong>
+                </div>
+                <div class="col-md-6">
+                    {% for expense in motorcycle.yearly_expenses %}
+                        <div>
+                            {{ expense.year }}:
+                            ${{ expense.total|default_if_none:"0"|floatformat:2 }}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No modification records available.</p>
+    {% endif %}
+</section>
+
+{% endblock %}

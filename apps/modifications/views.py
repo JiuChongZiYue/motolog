@@ -1,13 +1,57 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.db.models import Prefetch
 
 from .forms import ModificationForm
 from .models import Modification
+from apps.garage.models import Motorcycle
 
 
 @login_required
 def index(request):
+    motorcycles = Motorcycle.objects.filter(
+        owner=request.user
+    ).prefetch_related(
+        Prefetch(
+            'modifications',
+            queryset=Modification.objects.filter(
+                owner=request.user
+            ).order_by(
+                '-modification_date', '-id'
+            )[:5],
+            to_attr='latest_modifications'
+        )
+    )
+
+    return render(request, 'modifications/index.html', {
+        'motorcycles': motorcycles,
+    })
+
+
+@login_required
+def modification_list(request, pk):
+
+    motorcycle = get_object_or_404(
+        Motorcycle,
+        pk=pk,
+        owner=request.user
+    )
+
+    modifications = motorcycle.modifications.filter(
+        owner=request.user
+    ).order_by(
+        '-modification_date', '-id'
+    )
+
+    return render(request, 'modifications/modification_list.html', {
+        'motorcycle': motorcycle,
+        'modifications': modifications,
+    })
+
+
+@login_required
+def all_modifications(request):
     modifications = Modification.objects.filter(
         owner=request.user
     ).select_related(
@@ -16,7 +60,7 @@ def index(request):
         '-modification_date', '-id'
     )
 
-    return render(request, 'modifications/index.html', {
+    return render(request, 'modifications/all_modifications.html', {
         'modifications': modifications,
     })
 

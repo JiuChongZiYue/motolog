@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Modifications | MotoLog{% endblock %}
+
+{% block page_info %}
+Modifications
+{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'modifications:index' %}" class="btn btn-secondary">
+    Back to Modifications
+</a>
+{% endblock %}
+
+{% block content %}
+<h2>
+    {{motorcycle}}
+</h2>
+
+
+<div class="container-fluid">
+    {% if modifications %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+            {% for modification in modifications %}
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ modification.title }}</h5>
+                            <span class="badge bg-primary mb-3">
+                                {{ modification.get_category_display }}
+                            </span>
+
+                            <p class="card-text">
+                                <strong>Motorcycle:</strong> {{ modification.motorcycle }}
+                            </p>
+                            
+                            <p class="card-text">
+                                <strong>Date:</strong> {{ modification.modification_date }}
+                            </p>
+                            <p class="card-text">
+                                <strong>Status:</strong>
+                                {% if modification.is_installed %}Installed{% else %}Removed{% endif %}
+                            </p>
+
+                            {% if modification.brand or modification.product_name %}
+                                <p class="card-text">
+                                    <strong>Part:</strong>
+                                    {{ modification.brand }} {{ modification.product_name }}
+                                </p>
+                            {% endif %}
+
+                            {% if modification.removal_date %}
+                                <p class="card-text">
+                                    <strong>Removal date:</strong> {{ modification.removal_date }}
+                                </p>
+                            {% endif %}
+
+                            <p class="card-text">
+                                <strong>Total cost:</strong> ${{ modification.total_cost|floatformat:2 }}
+                            </p>
+
+                            {% if modification.description %}
+                                <p class="card-text text-muted">
+                                    {{ modification.description|truncatewords:20 }}
+                                </p>
+                            {% endif %}
+                        </div>
+
+                        <div class="card-footer d-flex justify-content-between">
+                            <a href="{% url 'modifications:edit_modification' modification.pk %}"
+                               class="btn btn-sm btn-outline-primary">Edit</a>
+                            <a href="{% url 'modifications:delete_modification' modification.pk %}"
+                               class="btn btn-sm btn-outline-danger">Delete</a>
+                        </div>
+
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+
+
+
+    {% else %}
+        <div class="text-center py-5">
+            <h4>No Modifications on This Bike Yet</h4>
+            <p class="text-muted">Record the upgrades and changes made to your motorcycles.</p>
+            <a href="{% url 'modifications:add_modification' %}" class="btn btn-primary">
+                Add Your First Modification
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,9 +1,21 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
+
 from apps.garage.models import Motorcycle
 from apps.records.models import MaintenanceRecord
 from apps.fuel.models import FuelRecord
-from django.db.models import DecimalField, ExpressionWrapper, F, Sum
+from apps.activities.models import Activity
+from apps.modifications.models import Modification
+
+from django.db.models import (
+    DecimalField,
+    ExpressionWrapper,
+    F,
+    Sum,
+    Value,
+)
+
+from django.db.models.functions import Coalesce
 from django.db.models.functions import ExtractYear
 
 from datetime import date, timedelta
@@ -60,6 +72,31 @@ def index(request):
 
     total_fuel_volume = round(fuel_volume_summary['fuel_volume'] or 0, 3)
 
+    activities = Activity.objects.filter(owner=request.user)
+    total_activity_cost = activities.aggregate(
+        total=Sum('cost')
+    )['total'] or Decimal('0')
+
+    monthly_activity_summary = activities.filter(
+        cost__isnull=False
+    ).annotate(
+        month=TruncMonth('date')
+    ).values(
+        'month'
+    ).annotate(
+        monthly_cost=Sum('cost')
+    ).values_list(
+        'monthly_cost',
+        flat=True
+    )
+
+    average_monthly_activity_cost = (
+        sum(monthly_activity_summary, Decimal('0')) /
+        len(monthly_activity_summary)
+        if monthly_activity_summary
+        else Decimal('0')
+    )
+
     # Last year maintenance cost
     today = timezone.localdate()
 
@@ -74,6 +111,42 @@ def index(request):
         maintenance_date__lt=start_of_this_year
     ).aggregate(
         total=Sum('cost')
+    )['total'] or Decimal('0')
+
+    modifications = Modification.objects.filter(owner=request.user)
+    modification_cost_expression = ExpressionWrapper(
+        Coalesce(F('parts_cost'), Value(Decimal('0.00')))
+        + Coalesce(F('labor_cost'), Value(Decimal('0.00'))),
+        output_field=DecimalField(max_digits=11, decimal_places=2),
+    )
+
+    total_modification_cost = modifications.aggregate(
+        total=Sum(modification_cost_expression)
+    )['total'] or Decimal('0')
+
+    yearly_modification_summary = modifications.annotate(
+        year=TruncYear('modification_date')
+    ).values(
+        'year'
+    ).annotate(
+        yearly_cost=Sum(modification_cost_expression)
+    ).values_list(
+        'yearly_cost',
+        flat=True
+    )
+
+    average_yearly_modification_cost = (
+        sum(yearly_modification_summary, Decimal('0')) /
+        len(yearly_modification_summary)
+        if yearly_modification_summary
+        else Decimal('0')
+    )
+
+    last_year_modification_cost = modifications.filter(
+        modification_date__gte=start_of_last_year,
+        modification_date__lt=start_of_this_year,
+    ).aggregate(
+        total=Sum(modification_cost_expression)
     )['total'] or Decimal('0')
 
     # Average yearly maintence cost
@@ -120,6 +193,13 @@ def index(request):
         total=Sum('total_cost')
     )['total'] or Decimal('0')
 
+    last_month_activity_cost = activities.filter(
+        date__gte=start_of_last_month,
+        date__lt=first_day_of_this_month,
+    ).aggregate(
+        total=Sum('cost')
+    )['total'] or Decimal('0')
+
     # Monthly fuel average cost 
     
     monthly_fuel_summary = FuelRecord.objects.filter(
@@ -157,8 +237,13 @@ def index(request):
 
         'average_monthly_fuel_cost': average_monthly_fuel_cost,
         'last_month_fuel_cost': last_month_fuel_cost,
+        'total_activity_cost': total_activity_cost,
+        'average_monthly_activity_cost': average_monthly_activity_cost,
+        'last_month_activity_cost': last_month_activity_cost,
+        'total_modification_cost': total_modification_cost,
+        'average_yearly_modification_cost': average_yearly_modification_cost,
+        'last_year_modification_cost': last_year_modification_cost,
         })
-
 
 
 
@@ -339,6 +424,148 @@ def maintenance_records(request):
         })
 
 
+@login_required
+def activity_records(request):
+    activities = Activity.objects.filter(owner=request.user)
+
+    total_activity_cost = activities.aggregate(
+        total=Sum('cost')
+    )['total'] or Decimal('0')
+
+    monthly_activity_costs = activities.annotate(
+        month=TruncMonth('date')
+    ).values(
+        'month'
+    ).annotate(
+        total_cost=Sum('cost')
+    ).order_by('month')
+
+    today = timezone.localdate()
+    first_day_of_this_month = date(today.year, today.month, 1)
+    last_day_of_last_month = first_day_of_this_month - timedelta(days=1)
+    first_day_of_last_month = date(
+        last_day_of_last_month.year,
+        last_day_of_last_month.month,
+        1,
+    )
+
+    last_month_activity_cost = activities.filter(
+        date__gte=first_day_of_last_month,
+        date__lt=first_day_of_this_month,
+    ).aggregate(
+        total=Sum('cost')
+    )['total'] or Decimal('0')
+
+    return render(request, 'dashboard/activity_records.html', {
+        'total_activity_cost': total_activity_cost,
+        'monthly_activity_costs': monthly_activity_costs,
+        'last_month_activity_cost': last_month_activity_cost,
+        'last_month': first_day_of_last_month,
+    })
+
+
+@login_required
+def modification_records(request):
+    modifications = Modification.objects.filter(owner=request.user)
+
+    modification_cost_expression = ExpressionWrapper(
+        Coalesce(F('parts_cost'), Value(Decimal('0.00')))
+        + Coalesce(F('labor_cost'), Value(Decimal('0.00'))),
+        output_field=DecimalField(max_digits=11, decimal_places=2),
+    )
+
+    total_modification_cost = modifications.aggregate(
+        total=Sum(modification_cost_expression)
+    )['total'] or Decimal('0')
+
+    yearly_modification_costs = modifications.annotate(
+        year=ExtractYear('modification_date')
+    ).values(
+        'year'
+    ).annotate(
+        yearly_total=Sum(modification_cost_expression)
+    ).order_by('year')
+
+    motorcycle_modification_expenses = modifications.values(
+        'motorcycle_id',
+        'motorcycle__year',
+        'motorcycle__brand',
+        'motorcycle__custom_brand',
+        'motorcycle__model',
+    ).annotate(
+        total_cost=Sum(modification_cost_expression)
+    ).order_by(
+        'motorcycle__year', 'motorcycle__brand', 'motorcycle__model'
+    )
+
+    yearly_modification_per_motorcycle = modifications.annotate(
+        year=ExtractYear('modification_date')
+    ).values(
+        'motorcycle_id',
+        'motorcycle__year',
+        'motorcycle__brand',
+        'motorcycle__custom_brand',
+        'motorcycle__model',
+        'year',
+    ).annotate(
+        yearly_total=Sum(modification_cost_expression)
+    ).order_by(
+        'motorcycle_id', 'year'
+    )
+
+    today = timezone.localdate()
+    start_of_this_year = date(today.year, 1, 1)
+    start_of_last_year = date(today.year - 1, 1, 1)
+    last_year_modification_cost = modifications.filter(
+        modification_date__gte=start_of_last_year,
+        modification_date__lt=start_of_this_year,
+    ).aggregate(
+        total=Sum(modification_cost_expression)
+    )['total'] or Decimal('0')
+
+    brand_labels = dict(Motorcycle._meta.get_field('brand').choices)
+
+    for motorcycle in motorcycle_modification_expenses:
+        brand = motorcycle['motorcycle__brand']
+        motorcycle['brand'] = (
+            motorcycle['motorcycle__custom_brand']
+            if brand.lower() == 'other' and motorcycle['motorcycle__custom_brand']
+            else brand_labels.get(brand.lower(), brand)
+        )
+
+    expenses_by_motorcycle = {}
+    for record in yearly_modification_per_motorcycle:
+        motorcycle_id = record['motorcycle_id']
+
+        if motorcycle_id not in expenses_by_motorcycle:
+            brand = record['motorcycle__brand']
+            brand_name = (
+                record['motorcycle__custom_brand']
+                if brand.lower() == 'other' and record['motorcycle__custom_brand']
+                else brand_labels.get(brand.lower(), brand)
+            )
+            expenses_by_motorcycle[motorcycle_id] = {
+                'brand': brand_name,
+                'model': record['motorcycle__model'],
+                'bike_year': record['motorcycle__year'],
+                'yearly_expenses': [],
+            }
+
+        expenses_by_motorcycle[motorcycle_id]['yearly_expenses'].append({
+            'year': record['year'],
+            'total': record['yearly_total'],
+        })
+
+    return render(request, 'dashboard/modification_records.html', {
+        'total_modification_cost': total_modification_cost,
+        'yearly_modification_costs': yearly_modification_costs,
+        'motorcycle_modification_expenses': motorcycle_modification_expenses,
+        'expenses_by_motorcycle': expenses_by_motorcycle,
+        'last_year_modification_cost': last_year_modification_cost,
+        'last_year': today.year - 1,
+    })
+
+
 
 @login_required
 def graphs(request):
@@ -366,6 +593,32 @@ def graphs(request):
         total=Sum('total_cost')
     )
 
+    yearly_activities = Activity.objects.filter(
+        owner=request.user
+    ).annotate(
+        year=ExtractYear('date')
+    ).values(
+        'year'
+    ).annotate(
+        total=Sum('cost')
+    )
+
+    modification_cost_expression = ExpressionWrapper(
+        Coalesce(F('parts_cost'), Value(Decimal('0.00')))
+        + Coalesce(F('labor_cost'), Value(Decimal('0.00'))),
+        output_field=DecimalField(max_digits=11, decimal_places=2),
+    )
+
+    yearly_modifications = Modification.objects.filter(
+        owner=request.user
+    ).annotate(
+        year=ExtractYear('modification_date')
+    ).values(
+        'year'
+    ).annotate(
+        total=Sum(modification_cost_expression)
+    )
+
     # Convert each queryset into a dictionary:
     # {year: total expense}
     maintenance_by_year = {
@@ -378,9 +631,22 @@ def graphs(request):
         for item in yearly_fuel
     }
 
-    # Combine years from both categories
+    activities_by_year = {
+        item['year']: item['total'] or 0
+        for item in yearly_activities
+    }
+
+    modifications_by_year = {
+        item['year']: item['total'] or 0
+        for item in yearly_modifications
+    }
+
+    # Combine the years represented across all expense categories.
     all_years = sorted(
-        set(maintenance_by_year) | set(fuel_by_year)
+        set(maintenance_by_year)
+        | set(fuel_by_year)
+        | set(activities_by_year)
+        | set(modifications_by_year)
     )
 
     yearly_chart_data = []
@@ -390,9 +656,16 @@ def graphs(request):
             'year': year,
             'maintenance': maintenance_by_year.get(year, 0),
             'fuel': fuel_by_year.get(year, 0),
-            'activities_gear': 0,
-            'modifications': 0,
+            'activities_gear': activities_by_year.get(year, 0),
+            'modifications': modifications_by_year.get(year, 0),
         })
+
+
+
+
+
+
+
 
     # -----------------------------------
     # Chart 2: Expenses by motorcycle
@@ -426,6 +699,17 @@ def graphs(request):
         )
     }
 
+    modifications_by_motorcycle = {
+        item['motorcycle_id']: item['total'] or 0
+        for item in Modification.objects.filter(
+            owner=request.user
+        ).values(
+            'motorcycle_id'
+        ).annotate(
+            total=Sum(modification_cost_expression)
+        )
+    }
+
     motorcycle_chart_data = []
 
     for motorcycle in motorcycles:
@@ -439,7 +723,7 @@ def graphs(request):
             'label': f'{brand_name} {motorcycle.model} ({motorcycle.year})',
             'maintenance': maintenance_by_motorcycle.get(motorcycle.id, 0),
             'fuel': fuel_by_motorcycle.get(motorcycle.id, 0),
-            'modifications': 0,
+            'modifications': modifications_by_motorcycle.get(motorcycle.id, 0),
         })
 
     return render(request, 'dashboard/graphs.html', {
