@@ -85,7 +85,7 @@ Modifications
         <div class="text-center py-5">
             <h4>No Modifications on This Bike Yet</h4>
             <p class="text-muted">Record the upgrades and changes made to your motorcycles.</p>
-            <a href="{% url 'modifications:add_modification' %}" class="btn btn-primary">
+            <a href="{% url 'modifications:add_modification' motorcycle.pk %}" class="btn btn-primary">
                 Add Your First Modification
             </a>
         </div>

@@ -44,3 +44,56 @@ def get_motorcycle_quota(user):
         current_count,
         'motorcycles_per_user'
     )
+
+
+def get_maintenance_quota(motorcycle):
+    from apps.records.models import MaintenanceRecord
+
+    current_count = MaintenanceRecord.objects.filter(
+        motorcycle=motorcycle
+    ).count()
+
+    return get_quota_status(
+        current_count,
+        'maintenance_per_motorcycle'
+    )
+
+
+def get_fuel_quota(motorcycle):
+    from apps.fuel.models import FuelRecord
+
+    current_count = FuelRecord.objects.filter(
+        motorcycle=motorcycle
+    ).count()
+
+    return get_quota_status(
+        current_count,
+        'fuel_per_motorcycle'
+    )
+
+
+def get_modification_quota(motorcycle):
+    from apps.modifications.models import Modification
+
+    current_count = Modification.objects.filter(
+        motorcycle=motorcycle,
+        owner=motorcycle.owner,
+    ).count()
+
+    return get_quota_status(
+        current_count,
+        'modifications_per_motorcycle'
+    )
+
+
+def get_activity_quota(user):
+    from apps.activities.models import Activity
+
+    current_count = Activity.objects.filter(
+        owner=user
+    ).count()
+
+    return get_quota_status(
+        current_count,
+        'activities_per_user'
+    )

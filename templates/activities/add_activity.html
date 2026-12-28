@@ -16,6 +16,12 @@ Add Activity
 
 {% block content %}
 
+<p class="text-muted">
+    Activities:
+    {{ quota.used }} / {{ quota.limit }}
+    ({{ quota.remaining }} remaining)
+</p>
+
 <h2>Add Activity</h2>
 
 <form method="POST">

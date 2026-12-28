@@ -5,7 +5,7 @@ from django.contrib import messages
 
 from .forms import ActivityForm
 from apps.activities.models import Activity
-from apps.core.quotas import QUOTA_LIMITS
+from apps.core.quotas import QUOTA_LIMITS, get_activity_quota
 
 
 
@@ -27,6 +27,7 @@ def index(request):
 
 @login_required
 def add_activity(request):
+    quota = get_activity_quota(request.user)
 
     if request.method == 'POST':
         form = ActivityForm(request.POST, user=request.user)
@@ -35,13 +36,7 @@ def add_activity(request):
             activity = form.save(commit=False)
             activity.owner = request.user
 
-            quota_limit = QUOTA_LIMITS['activities_per_user']
-
-            activity_count = Activity.objects.filter(
-                owner=request.user
-            ).count()
-
-            if activity_count >= quota_limit:
+            if not quota['allowed']:
                 return redirect('activities:quota_confirmation')
 
             activity.save()
@@ -55,7 +50,10 @@ def add_activity(request):
     return render(
         request,
         'activities/add_activity.html',
-        {'form': form}
+        {
+            'form': form,
+            'quota': quota,
+        }
     )
 
 

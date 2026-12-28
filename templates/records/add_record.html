@@ -18,6 +18,12 @@ Add Maintenance Record
 
 {% block content %}
 
+    <p class="text-muted">
+        Maintenance records for {{ motorcycle }}:
+        {{ quota.used }} / {{ quota.limit }}
+        ({{ quota.remaining }} remaining)
+    </p>
+
     <!-- <div class="d-flex justify-content-between align-items-center">
         <div class="left">
             <h1 class="mb-4">Add Maintenance Record</h1>

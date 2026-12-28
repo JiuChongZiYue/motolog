@@ -13,6 +13,13 @@ Add Modification
 {% endblock %}
 
 {% block content %}
+<p class="text-muted">
+    Motorcycle: <strong>{{ motorcycle }}</strong><br>
+    Modifications:
+    {{ quota.used }} / {{ quota.limit }}
+    ({{ quota.remaining }} remaining)
+</p>
+
 <div class="card shadow-sm">
     <div class="card-body">
         <form method="post">

@@ -5,7 +5,7 @@ from django.contrib import messages
 from apps.garage.models import Motorcycle
 from .models import FuelRecord
 from .forms import FuelRecordForm
-from apps.core.quotas import QUOTA_LIMITS
+from apps.core.quotas import QUOTA_LIMITS, get_fuel_quota
 
 # Create your views here.
 @login_required
@@ -22,6 +22,17 @@ def index(request):
 
 @login_required
 def add_fuel_record(request):
+    motorcycles = Motorcycle.objects.filter(
+        owner=request.user
+    ).order_by('year', 'brand', 'model')
+
+    motorcycle_quotas = [
+        {
+            'motorcycle': motorcycle,
+            'quota': get_fuel_quota(motorcycle),
+        }
+        for motorcycle in motorcycles
+    ]
 
     if request.method == 'POST':
         form = FuelRecordForm(
@@ -34,13 +45,9 @@ def add_fuel_record(request):
 
             motorcycle = fuel_record.motorcycle
 
-            quota_limit = QUOTA_LIMITS['fuel_per_motorcycle']
+            quota = get_fuel_quota(motorcycle)
 
-            record_count = FuelRecord.objects.filter(
-                motorcycle=motorcycle
-            ).count()
-
-            if record_count >= quota_limit:
+            if not quota['allowed']:
                 return redirect(
                     'fuel:quota_confirmation',
                     pk=motorcycle.pk
@@ -65,7 +72,10 @@ def add_fuel_record(request):
     return render(
         request,
         'fuel/add_fuel_record.html',
-        {'form': form}
+        {
+            'form': form,
+            'motorcycle_quotas': motorcycle_quotas,
+        }
     )
 
 

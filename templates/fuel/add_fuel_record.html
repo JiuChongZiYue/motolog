@@ -16,6 +16,19 @@ Fuel
 
 {% block content %}
 
+    <div class="mb-3">
+        <p class="text-muted mb-1">Fuel records per motorcycle:</p>
+        {% for item in motorcycle_quotas %}
+            <p class="text-muted mb-1">
+                {{ item.motorcycle }}:
+                {{ item.quota.used }} / {{ item.quota.limit }}
+                ({{ item.quota.remaining }} remaining)
+            </p>
+        {% empty %}
+            <p class="text-muted">Add a motorcycle before recording fuel usage.</p>
+        {% endfor %}
+    </div>
+
     <form method="POST">
         {% csrf_token %}
 

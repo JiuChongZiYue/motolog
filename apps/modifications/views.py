@@ -6,7 +6,7 @@ from django.db.models import Prefetch
 from .forms import ModificationForm
 from .models import Modification
 from apps.garage.models import Motorcycle
-from apps.core.quotas import QUOTA_LIMITS
+from apps.core.quotas import QUOTA_LIMITS, get_modification_quota
 
 
 @login_required
@@ -67,30 +67,30 @@ def all_modifications(request):
 
 
 @login_required
-def add_modification(request):
+def add_modification(request, pk):
+    motorcycle = get_object_or_404(
+        Motorcycle,
+        pk=pk,
+        owner=request.user,
+    )
+    quota = get_modification_quota(motorcycle)
+
     if request.method == 'POST':
         form = ModificationForm(request.POST, user=request.user)
+        form.fields.pop('motorcycle')
 
         if form.is_valid():
             modification = form.save(commit=False)
             modification.owner = request.user
+            modification.motorcycle = motorcycle
 
-            motorcycle = modification.motorcycle
+            quota = get_modification_quota(motorcycle)
 
-            quota_limit = QUOTA_LIMITS['modifications_per_motorcycle']
-
-            record_count = Modification.objects.filter(
-                motorcycle=motorcycle,
-                owner=request.user
-            ).count()
-
-            if record_count >= quota_limit:
+            if not quota['allowed']:
                 return redirect(
                     'modifications:quota_confirmation',
                     pk=motorcycle.pk
-    )
-
-
+                )
 
             modification.save()
 
@@ -98,9 +98,12 @@ def add_modification(request):
             return redirect('modifications:index')
     else:
         form = ModificationForm(user=request.user)
+        form.fields.pop('motorcycle')
 
     return render(request, 'modifications/add_modification.html', {
         'form': form,
+        'motorcycle': motorcycle,
+        'quota': quota,
     })
 
 
@@ -132,7 +135,7 @@ def quota_confirmation(request, pk):
             request,
             'You have available space for another modification.'
         )
-        return redirect('modifications:add_modification')
+        return redirect('modifications:add_modification', pk=motorcycle.pk)
 
     oldest_record = records.order_by(
         'modification_date',
@@ -148,7 +151,7 @@ def quota_confirmation(request, pk):
             'The oldest modification was deleted. You can now add a new modification.'
         )
 
-        return redirect('modifications:add_modification')
+        return redirect('modifications:add_modification', pk=motorcycle.pk)
 
     return render(request, 'modifications/quota_confirmation.html', {
         'motorcycle': motorcycle,

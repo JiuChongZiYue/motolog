@@ -6,7 +6,7 @@ from apps.garage.models import Motorcycle
 from .forms import MaintenanceRecordForm
 from django.db.models import Max, Prefetch
 from django.contrib import messages
-from apps.core.quotas import QUOTA_LIMITS
+from apps.core.quotas import QUOTA_LIMITS, get_maintenance_quota
 
 # Create your views here.
 @login_required
@@ -68,13 +68,9 @@ def add_record(request, pk):
         owner=request.user
     )
 
-    quota_limit = QUOTA_LIMITS['maintenance_per_motorcycle']
+    quota = get_maintenance_quota(motorcycle)
 
-    record_count = MaintenanceRecord.objects.filter(
-        motorcycle=motorcycle
-    ).count()
-
-    if record_count >= quota_limit:
+    if not quota['allowed']:
         return redirect(
             'records:quota_confirmation',
             pk=motorcycle.pk
@@ -108,6 +104,7 @@ def add_record(request, pk):
                 return render(request, 'records/add_record.html', {
                     'form': form,
                     'motorcycle': motorcycle,
+                    'quota': quota,
                     'show_odometer_warning': True,
                     'highest_record_odometer': highest_record_odometer,
                 })
@@ -130,6 +127,7 @@ def add_record(request, pk):
     return render(request, 'records/add_record.html', {
         'form': form,
         'motorcycle': motorcycle,
+        'quota': quota,
         'highest_record_odometer': highest_record_odometer,
     })
 
