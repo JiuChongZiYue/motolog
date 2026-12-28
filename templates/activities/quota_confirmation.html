@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Activity Limit Reached{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="alert alert-warning">
+        <h4 class="alert-heading">Activity Limit Reached</h4>
+        <p class="mb-0">
+            You have reached the maximum of {{ quota_limit }} activities
+            for your account.
+        </p>
+    </div>
+
+    <h5 class="mb-3">Oldest Activity</h5>
+
+    <div class="card mb-4">
+        <div class="card-body">
+
+            <h5 class="card-title">
+                {{ oldest_record.title }}
+            </h5>
+
+            <p class="card-text">
+                <strong>Category:</strong>
+                {{ oldest_record.get_category_display }}
+            </p>
+
+            <p class="card-text">
+                <strong>Date:</strong>
+                {{ oldest_record.date }}
+            </p>
+
+            <p class="card-text">
+                <strong>Motorcycle:</strong>
+                {% if oldest_record.motorcycle %}
+                    {{ oldest_record.motorcycle }}
+                {% else %}
+                    Not associated with a motorcycle
+                {% endif %}
+            </p>
+
+            <p class="card-text">
+                <strong>Location:</strong>
+                {{ oldest_record.location|default:"Not specified" }}
+            </p>
+
+            <p class="card-text">
+                <strong>Distance:</strong>
+                {% if oldest_record.distance is not None %}
+                    {{ oldest_record.distance }} km
+                {% else %}
+                    Not specified
+                {% endif %}
+            </p>
+
+            <p class="card-text">
+                <strong>Duration:</strong>
+                {% if oldest_record.duration is not None %}
+                    {{ oldest_record.duration }} hours
+                {% else %}
+                    Not specified
+                {% endif %}
+            </p>
+
+            <p class="card-text">
+                <strong>Cost:</strong>
+                {% if oldest_record.cost is not None %}
+                    ¥{{ oldest_record.cost }}
+                {% else %}
+                    Not specified
+                {% endif %}
+            </p>
+
+            {% if oldest_record.description %}
+                <p class="card-text">
+                    <strong>Description:</strong>
+                    {{ oldest_record.description }}
+                </p>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <div class="alert alert-danger">
+        <strong>Warning:</strong>
+        Deleting this activity is permanent. Make sure you no longer need it.
+    </div>
+
+    <div class="d-flex gap-2">
+
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                Delete Oldest Activity and Continue
+            </button>
+        </form>
+
+        <a href="{% url 'activities:index' %}"
+           class="btn btn-outline-secondary">
+            Cancel and Manage Activities
+        </a>
+
+    </div>
+
+</div>
+{% endblock %}

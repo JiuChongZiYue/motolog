@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Fuel Record Limit Reached{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="alert alert-warning">
+        <h4 class="alert-heading">Fuel Record Limit Reached</h4>
+        <p class="mb-0">
+            You have reached the maximum of {{ quota_limit }} fuel records
+            for {{ motorcycle }}.
+        </p>
+    </div>
+
+    <h5 class="mb-3">Oldest Fuel Record</h5>
+
+    <div class="card mb-4">
+        <div class="card-body">
+
+            <h5 class="card-title">
+                Fuel Record - {{ oldest_record.refueling_date }}
+            </h5>
+
+            <p class="card-text">
+                <strong>Refueling Date:</strong>
+                {{ oldest_record.refueling_date }}
+            </p>
+
+            <p class="card-text">
+                <strong>Odometer:</strong>
+                {{ oldest_record.odometer_reading }} km
+            </p>
+
+            <p class="card-text">
+                <strong>Price per Liter:</strong>
+                ¥{{ oldest_record.price_per_liter }}
+            </p>
+
+            <p class="card-text">
+                <strong>Total Cost:</strong>
+                ¥{{ oldest_record.total_cost }}
+            </p>
+
+            <p class="card-text">
+                <strong>Fuel Volume:</strong>
+                {{ oldest_record.fuel_volume|floatformat:2 }} L
+            </p>
+
+            <p class="card-text">
+                <strong>Fuel Station:</strong>
+                {% if oldest_record.fuel_station %}
+                    {{ oldest_record.fuel_station }}
+                {% else %}
+                    Not specified
+                {% endif %}
+            </p>
+
+            {% if oldest_record.notes %}
+                <p class="card-text">
+                    <strong>Notes:</strong>
+                    {{ oldest_record.notes }}
+                </p>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <div class="alert alert-danger">
+        <strong>Warning:</strong>
+        Deleting this record is permanent. Make sure you no longer need it.
+    </div>
+
+    <div class="d-flex gap-2">
+
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                Delete Oldest Record and Continue
+            </button>
+        </form>
+
+        <a href="{% url 'fuel:index' %}"
+           class="btn btn-outline-secondary">
+            Cancel and Manage Records
+        </a>
+
+    </div>
+
+</div>
+{% endblock %}

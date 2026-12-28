@@ -5,6 +5,9 @@ from django.contrib import messages
 
 from .forms import ActivityForm
 from apps.activities.models import Activity
+from apps.core.quotas import QUOTA_LIMITS
+
+
 
 @login_required
 def index(request):
@@ -31,6 +34,16 @@ def add_activity(request):
         if form.is_valid():
             activity = form.save(commit=False)
             activity.owner = request.user
+
+            quota_limit = QUOTA_LIMITS['activities_per_user']
+
+            activity_count = Activity.objects.filter(
+                owner=request.user
+            ).count()
+
+            if activity_count >= quota_limit:
+                return redirect('activities:quota_confirmation')
+
             activity.save()
 
             messages.success(request, 'Activity added successfully!')
@@ -44,6 +57,47 @@ def add_activity(request):
         'activities/add_activity.html',
         {'form': form}
     )
+
+
+@login_required
+def quota_confirmation(request):
+
+    quota_limit = QUOTA_LIMITS['activities_per_user']
+
+    records = Activity.objects.filter(
+        owner=request.user
+    )
+
+    activity_count = records.count()
+
+    # Check whether the user has already deleted an activity.
+    if activity_count < quota_limit:
+        messages.info(
+            request,
+            'You have available space for another activity.'
+        )
+        return redirect('activities:add_activity')
+
+    oldest_record = records.order_by(
+        'date',
+        'id'
+    ).first()
+
+    if request.method == 'POST':
+
+        oldest_record.delete()
+
+        messages.success(
+            request,
+            'The oldest activity was deleted. You can now add a new activity.'
+        )
+
+        return redirect('activities:add_activity')
+
+    return render(request, 'activities/quota_confirmation.html', {
+        'oldest_record': oldest_record,
+        'quota_limit': quota_limit,
+    })
 
 
 @login_required

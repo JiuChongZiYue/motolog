@@ -4,6 +4,8 @@ from .models import Motorcycle
 from .forms import MotorcycleForm, OdometerUpdateForm
 from django.shortcuts import redirect
 from django.shortcuts import get_object_or_404
+from apps.core.quotas import get_motorcycle_quota
+from django.contrib import messages
 
 
 @login_required
@@ -22,16 +24,42 @@ def index(request):
 
 @login_required
 def add_motorcycle(request):
+    quota = get_motorcycle_quota(request.user)
+
+    if not quota['allowed']:
+        messages.error(
+            request,
+            'You have reached the maximum of '
+            f"{quota['limit']} motorcycles per account."
+        )
+        return redirect('garage:index')
+
     if request.method == 'POST':
         form = MotorcycleForm(request.POST, request.FILES)
+
         if form.is_valid():
             motorcycle = form.save(commit=False)
             motorcycle.owner = request.user
             motorcycle.save()
+
+            messages.success(
+                request,
+                'Motorcycle added successfully!'
+            )
+
             return redirect('garage:index')
+
     else:
         form = MotorcycleForm()
-    return render(request, 'garage/add_motorcycle.html', {'form': form})
+
+    return render(
+        request,
+        'garage/add_motorcycle.html',
+        {
+            'form': form,
+            'quota': quota,
+        }
+    )
 
 
 @login_required

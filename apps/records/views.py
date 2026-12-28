@@ -5,6 +5,8 @@ from .models import MaintenanceRecord
 from apps.garage.models import Motorcycle
 from .forms import MaintenanceRecordForm
 from django.db.models import Max, Prefetch
+from django.contrib import messages
+from apps.core.quotas import QUOTA_LIMITS
 
 # Create your views here.
 @login_required
@@ -65,6 +67,18 @@ def add_record(request, pk):
         pk=pk,
         owner=request.user
     )
+
+    quota_limit = QUOTA_LIMITS['maintenance_per_motorcycle']
+
+    record_count = MaintenanceRecord.objects.filter(
+        motorcycle=motorcycle
+    ).count()
+
+    if record_count >= quota_limit:
+        return redirect(
+            'records:quota_confirmation',
+            pk=motorcycle.pk
+        )
 
     highest_record_odometer = motorcycle.maintenance_records.aggregate(
         Max('odometer_reading')
@@ -174,3 +188,50 @@ def delete_record(request, pk):
 
     return render(request, 'records/delete_record.html', {'record': record})
 
+
+
+
+@login_required
+def quota_confirmation(request, pk):
+    motorcycle = get_object_or_404(
+        Motorcycle,
+        pk=pk,
+        owner=request.user
+    )
+
+    quota_limit = QUOTA_LIMITS['maintenance_per_motorcycle']
+
+    records = MaintenanceRecord.objects.filter(
+        motorcycle=motorcycle
+    )
+
+    record_count = records.count()
+
+    # The user may have deleted a record already.
+    if record_count < quota_limit:
+        messages.info(
+            request,
+            'You have available space for another maintenance record.'
+        )
+        return redirect('records:add_record', pk=motorcycle.pk)
+
+    oldest_record = records.order_by(
+        'maintenance_date',
+        'id'
+    ).first()
+
+    if request.method == 'POST':
+        oldest_record.delete()
+
+        messages.success(
+            request,
+            'The oldest maintenance record was deleted. You can now add a new record.'
+        )
+
+        return redirect('records:add_record', pk=motorcycle.pk)
+
+    return render(request, 'records/quota_confirmation.html', {
+        'motorcycle': motorcycle,
+        'oldest_record': oldest_record,
+        'quota_limit': quota_limit,
+    })

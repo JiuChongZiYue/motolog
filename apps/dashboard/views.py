@@ -464,6 +464,7 @@ def activity_records(request):
     })
 
 
+
 @login_required
 def modification_records(request):
     modifications = Modification.objects.filter(owner=request.user)

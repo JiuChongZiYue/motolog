@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Maintenance Limit Reached{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="alert alert-warning">
+        <h4 class="alert-heading">Maintenance Record Limit Reached</h4>
+        <p class="mb-0">
+            You have reached the maximum of {{ quota_limit }} maintenance
+            records for {{ motorcycle }}.
+        </p>
+    </div>
+
+    <h5 class="mb-3">Oldest Maintenance Record</h5>
+
+    <div class="card mb-4">
+        <div class="card-body">
+
+            <h5 class="card-title">
+                {% if oldest_record.maintenance_type == 'other' %}
+                    {{ oldest_record.custom_maintenance_type }}
+                {% else %}
+                    {{ oldest_record.get_maintenance_type_display }}
+                {% endif %}
+            </h5>
+
+            <p class="card-text">
+                <strong>Date:</strong> {{ oldest_record.maintenance_date }}
+            </p>
+
+            <p class="card-text">
+                <strong>Odometer:</strong>
+                {{ oldest_record.odometer_reading }} km
+            </p>
+
+            <p class="card-text">
+                <strong>Cost:</strong>
+                {% if oldest_record.cost is not None %}
+                    {{ oldest_record.cost }}
+                {% else %}
+                    Not specified
+                {% endif %}
+            </p>
+
+            {% if oldest_record.description %}
+                <p class="card-text">
+                    <strong>Description:</strong>
+                    {{ oldest_record.description }}
+                </p>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <div class="alert alert-danger">
+        <strong>Warning:</strong>
+        Deleting this record is permanent. Make sure you no longer need it.
+    </div>
+
+    <div class="d-flex gap-2">
+
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                Delete Oldest Record and Continue
+            </button>
+        </form>
+
+        <a href="{% url 'records:view_records' motorcycle.pk %}"
+           class="btn btn-outline-secondary">
+            Cancel and Manage Records
+        </a>
+
+    </div>
+
+</div>
+{% endblock %}

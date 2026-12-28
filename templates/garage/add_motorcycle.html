@@ -19,6 +19,12 @@ Add a New Motorcycle
 
 {% block content %}
 
+    <p class="text-muted">
+        Motorcycles:
+        {{ quota.used }} / {{ quota.limit }}
+        ({{ quota.remaining }} remaining)
+    </p>
+
 
     <form method="POST" enctype="multipart/form-data">
         {% csrf_token %}
@@ -64,4 +70,7 @@ Add a New Motorcycle
         toggleCustomBrand();
     });
     </script>
+
+
+
 {% endblock %}

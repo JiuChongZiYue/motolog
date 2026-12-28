@@ -5,6 +5,7 @@ from django.contrib import messages
 from apps.garage.models import Motorcycle
 from .models import FuelRecord
 from .forms import FuelRecordForm
+from apps.core.quotas import QUOTA_LIMITS
 
 # Create your views here.
 @login_required
@@ -33,6 +34,18 @@ def add_fuel_record(request):
 
             motorcycle = fuel_record.motorcycle
 
+            quota_limit = QUOTA_LIMITS['fuel_per_motorcycle']
+
+            record_count = FuelRecord.objects.filter(
+                motorcycle=motorcycle
+            ).count()
+
+            if record_count >= quota_limit:
+                return redirect(
+                    'fuel:quota_confirmation',
+                    pk=motorcycle.pk
+                )
+
             if fuel_record.odometer_reading > motorcycle.current_odometer:
                 motorcycle.current_odometer = fuel_record.odometer_reading
                 motorcycle.save(update_fields=['current_odometer'])
@@ -54,6 +67,57 @@ def add_fuel_record(request):
         'fuel/add_fuel_record.html',
         {'form': form}
     )
+
+
+
+
+@login_required
+def quota_confirmation(request, pk):
+
+    motorcycle = get_object_or_404(
+        Motorcycle,
+        pk=pk,
+        owner=request.user
+    )
+
+    quota_limit = QUOTA_LIMITS['fuel_per_motorcycle']
+
+    records = FuelRecord.objects.filter(
+        motorcycle=motorcycle
+    )
+
+    record_count = records.count()
+
+    # Check whether the user has already deleted a record.
+    if record_count < quota_limit:
+        messages.info(
+            request,
+            'You have available space for another fuel record.'
+        )
+        return redirect('fuel:add_fuel_record')
+
+    oldest_record = records.order_by(
+        'refueling_date',
+        'id'
+    ).first()
+
+    if request.method == 'POST':
+
+        oldest_record.delete()
+
+        messages.success(
+            request,
+            'The oldest fuel record was deleted. You can now add a new record.'
+        )
+
+        return redirect('fuel:add_fuel_record')
+
+    return render(request, 'fuel/quota_confirmation.html', {
+        'motorcycle': motorcycle,
+        'oldest_record': oldest_record,
+        'quota_limit': quota_limit,
+    })
+
 
 
 
