@@ -14,7 +14,8 @@ class MaintenanceRecordForm(forms.ModelForm):
             'maintenance_date',
             'odometer_reading',
             'description',
-            'cost',
+            'parts_cost',
+            'labor_cost',
         ]
 
         labels = {
@@ -24,6 +25,8 @@ class MaintenanceRecordForm(forms.ModelForm):
             'odometer_reading': 'Odometer Reading / 里程数',
             'description': 'Description / 详细说明',
             'cost': 'Cost / 费用',
+            'parts_cost': 'Parts Cost / 部件费用',
+            'labor_cost': 'Labor Cost / 工时费',
         }
 
         widgets = {

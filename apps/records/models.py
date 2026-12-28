@@ -44,9 +44,17 @@ class MaintenanceRecord(models.Model):
 
     description = models.TextField(blank=True)
 
-    cost = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    parts_cost = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+
+    labor_cost = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
 
+
+    @property
+    def total_cost(self):
+        return (self.parts_cost or 0) + (self.labor_cost or 0)
+
+    
     def __str__(self):
         return f"{self.motorcycle} - {self.maintenance_type} on {self.maintenance_date} at {self.odometer_reading} - ${self.cost}\n{self.description}"

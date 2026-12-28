@@ -8,11 +8,13 @@ class MaintenanceRecordAdmin(admin.ModelAdmin):
 
     list_display = (
         'motorcycle',
-        'maintenance_type',
         'maintenance_date',
+        'maintenance_type',
         'odometer_reading',
-        'cost',
+        'parts_cost',
+        'labor_cost',
     )
+    
     search_fields = (
         'maintenance_type',
         'motorcycle__brand',

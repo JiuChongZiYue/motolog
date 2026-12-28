@@ -36,12 +36,8 @@
             </p>
 
             <p class="card-text">
-                <strong>Cost:</strong>
-                {% if oldest_record.cost is not None %}
-                    {{ oldest_record.cost }}
-                {% else %}
-                    Not specified
-                {% endif %}
+                <strong>Total Cost:</strong>
+                {{ oldest_record.total_cost|floatformat:2 }}
             </p>
 
             {% if oldest_record.description %}

@@ -52,7 +52,11 @@
                     <br>
                     Date: {{ record.maintenance_date }}
                     <br>
-                    Cost: {% if record.cost is not None %}¥{{ record.cost }}{% else %}N/A{% endif %}
+                    Parts Cost: {% if record.parts_cost is not None %}¥{{ record.parts_cost }}{% else %}N/A{% endif %}
+                    <br>
+                    Labor Cost: {% if record.labor_cost is not None %}¥{{ record.labor_cost }}{% else %}N/A{% endif %}
+                    <br>
+                    Total Cost: {{ record.total_cost|floatformat:2 }}
                     <br>
                     Odometer: {{ record.odometer_reading }}
                     <br>

@@ -27,6 +27,20 @@ from django.utils import timezone
 
 # Create your views here.
 
+def maintenance_total_cost_expression(prefix=''):
+    return ExpressionWrapper(
+        Coalesce(
+            F(f'{prefix}parts_cost'),
+            Value(Decimal('0.00')),
+        )
+        + Coalesce(
+            F(f'{prefix}labor_cost'),
+            Value(Decimal('0.00')),
+        ),
+        output_field=DecimalField(max_digits=18, decimal_places=2),
+    )
+
+
 @login_required
 def index(request):
 
@@ -47,7 +61,7 @@ def index(request):
         motorcycle__owner=request.user
     )
     maintenance_summary = maintenance_records.aggregate(
-        total_cost=Sum('cost')
+        total_cost=Sum(maintenance_total_cost_expression())
     )
     total_maintenance_cost = maintenance_summary['total_cost'] or 0
 
@@ -110,7 +124,7 @@ def index(request):
         maintenance_date__gte=start_of_last_year,
         maintenance_date__lt=start_of_this_year
     ).aggregate(
-        total=Sum('cost')
+        total=Sum(maintenance_total_cost_expression())
     )['total'] or Decimal('0')
 
     modifications = Modification.objects.filter(owner=request.user)
@@ -151,14 +165,13 @@ def index(request):
 
     # Average yearly maintence cost
     yearly_maintenance_summary = MaintenanceRecord.objects.filter(
-        motorcycle__owner=request.user,
-        cost__isnull=False
+        motorcycle__owner=request.user
     ).annotate(
         year=TruncYear('maintenance_date')
     ).values(
         'year'
     ).annotate(
-        yearly_cost=Sum('cost')
+        yearly_cost=Sum(maintenance_total_cost_expression())
     ).values_list(
         'yearly_cost',
         flat=True
@@ -353,7 +366,7 @@ def maintenance_records(request):
     )
 
     maintenance_summary = maintenance_records.aggregate(
-        total_cost=Sum('cost')
+        total_cost=Sum(maintenance_total_cost_expression())
     )
 
     total_maintenance_cost = maintenance_summary['total_cost'] or 0
@@ -367,7 +380,7 @@ def maintenance_records(request):
     ).values(
         'year'
     ).annotate(
-        yearly_total=Sum('cost')
+        yearly_total=Sum(maintenance_total_cost_expression())
     ).order_by('year')
 
     # yearly maintenance expense for each motorcycle owned by the user
@@ -379,7 +392,7 @@ def maintenance_records(request):
     ).values(
         'motorcycle__id', 'motorcycle__year', 'motorcycle__brand', 'motorcycle__model', 'year'
     ).annotate(
-        yearly_total=Sum('cost')
+        yearly_total=Sum(maintenance_total_cost_expression())
     ).order_by('motorcycle__id', 'year')
 
 
@@ -406,7 +419,9 @@ def maintenance_records(request):
     motorcycle_expenses = Motorcycle.objects.filter(
         owner=request.user
     ).annotate(
-        total_cost=Sum('maintenance_records__cost')
+        total_cost=Sum(
+            maintenance_total_cost_expression('maintenance_records__')
+        )
     )
 
 
@@ -581,7 +596,7 @@ def graphs(request):
     ).values(
         'year'
     ).annotate(
-        total=Sum('cost')
+        total=Sum(maintenance_total_cost_expression())
     )
 
     yearly_fuel = FuelRecord.objects.filter(
@@ -684,7 +699,7 @@ def graphs(request):
         ).values(
             'motorcycle_id'
         ).annotate(
-            total=Sum('cost')
+            total=Sum(maintenance_total_cost_expression())
         )
     }
 

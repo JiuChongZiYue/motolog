@@ -41,7 +41,7 @@ def view_records(request, pk):
         owner=request.user
     )
 
-    records = MaintenanceRecord.objects.filter(motorcycle=motorcycle)
+    records = MaintenanceRecord.objects.filter(motorcycle=motorcycle).order_by('-maintenance_date')
 
     return render(request, 'records/view_records.html', {
         'motorcycle': motorcycle,
