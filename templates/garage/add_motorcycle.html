@@ -74,3 +74,25 @@ Add a New Motorcycle
 
 
 {% endblock %}
+
+{% block extra_js %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const imageInput = document.querySelector('input[type="file"]');
+
+    if (!imageInput) return;
+
+    imageInput.addEventListener('change', function () {
+        const maxSize = 5 * 1024 * 1024;
+
+        if (this.files[0] && this.files[0].size > maxSize) {
+            alert('Image size cannot exceed 5 MB.');
+            this.value = '';
+        }
+    });
+});
+</script>
+
+
+{% endblock %}

@@ -6,6 +6,7 @@ from django.conf import settings
 from pathlib import Path
 from uuid import uuid4
 from django.utils.text import slugify
+from apps.core.validators import validate_image_size
 
 
 
@@ -77,6 +78,7 @@ class Motorcycle(models.Model):
     )
 
     model = models.CharField(max_length=100)
+
     year = models.PositiveIntegerField()
 
     purchase_date = models.DateField(
@@ -89,7 +91,8 @@ class Motorcycle(models.Model):
     image = models.ImageField(
         upload_to=motorcycle_image_path,
         null=True,
-        blank=True
+        blank=True,
+        validators=[validate_image_size]
     )
 
     created_at = models.DateTimeField(auto_now_add=True)

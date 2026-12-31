@@ -21,6 +21,9 @@
                 Already have an account? Login
 
         {% else %}
+
+            {% comment %}
+            
             <a href="{% url 'garage:add_motorcycle' %}" class="btn btn-primary btn-lg mt-3">
                 Add a Bike
             </a>
@@ -33,7 +36,7 @@
 
             <br>
 
-            {% comment %}
+            
             <a href="{% url 'records:add_record'  %}" class="btn btn-primary btn-lg mt-3">
                 Add Maintenance Record
             </a>
